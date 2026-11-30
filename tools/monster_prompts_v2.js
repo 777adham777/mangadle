@@ -30,8 +30,8 @@ const SIZE = { S: 'S, small: top at about 45% of the cell height', M: 'M: top at
 // [name, size, design, status]  status: 'redo' = existing foe redrawn, 'new' = new foe to add to the game
 const SHEETS = [
   ['shinobi', 'existing', [
-    ['Bandit Thug', 'M', 'stocky scruffy road bandit, torn brown vest, red bandana, scar across the nose, chipped short sword'],
-    ['Rogue Apprentice', 'S', 'skinny teenage ninja in a navy hood and cloth half-mask, crouched, a kunai in each hand'],
+    ['Bandit Thug', 'M', 'pudgy clumsy road bandit, patched brown vest, red bandana slipping over one eye, a rusty short sword held awkwardly, nervous grin'],
+    ['Rogue Apprentice', 'S', 'small skinny kid ninja in an oversized navy hood, a cloth mask, one wobbly kunai held with both hands'],
     ['Mist Assassin', 'M', 'tall lean ninja in pale grey-blue robes and a long scarf, face masked, a big cleaver blade, solid white mist curls at the feet'],
     ['Puppet Drone', 'M', 'wooden war puppet with ball joints, three arms with blades, red-and-white theatre-mask face, snapped strings'],
     ['Ninken Alpha', 'M', 'big lean ninja hound, slate-blue fur, red war-paint on the muzzle, metal plate tied round its neck, fangs'],
@@ -181,6 +181,42 @@ const SHEETS = [
   ]],
 ];
 
+/* ---------------------------------------------------------------- threat: the further in the game, the scarier and cooler
+   Threat (1-10) = world order (Leaf 0 ... Echo 6) + tier inside the world (1 = first zone ... 4 = guardian / dungeon boss / elite).
+   Existing sheets are already in zone order (2 foes per zone, then dungeon boss, then guardian). */
+const WIDX = { shinobi: 0, seas: 1, soul: 2, ki: 3, hex: 4, hunter: 5, echo: 6 };
+const NEW_TIER = {
+  'Thorn Treant': 1, 'Chakra Moth': 1, 'Paper Bomb Saboteur': 2, 'Iron Boar': 2, 'Twin-Blade Kunoichi': 3, 'Crow Caller': 3, 'Hound-Mask Hunter': 4, 'Viper Hermit': 4,
+  'Bubble Jelly': 1, 'Parrot Gunner': 1, 'Cleaver Cook': 2, 'Treasure Crab': 2, 'Walrus Bosun': 3, 'Drowned Deckhand': 3, 'Barnacle Brute': 4, 'Iron-Jaw Lieutenant': 4,
+  'Lantern Husk': 1, 'Bat Husk': 1, 'Wolf Husk': 2, 'Moth Husk': 2, 'Gate Warden': 3, 'Twin-Face Husk': 3, 'Rogue Reaper': 4, 'Half-Masked Knight': 4,
+  'Patrol Robot': 1, 'Desert Raider': 1, 'T-Rex Brute': 2, 'Masked Wrestler': 2, 'Lizard Trooper': 3, 'Boar Warlord': 3, 'Chrome Cyborg': 4, 'Space Mercenary': 4,
+  'Umbrella Curse': 1, 'Doll Curse': 1, 'Hand Swarm Curse': 2, 'Smile Curse': 2, 'Stitched Nurse': 3, 'Bell Curse': 3, 'Commuter Curse': 4, 'Cursed Salaryman': 4,
+  'Fennec Trickster': 1, 'Swamp Toad': 1, 'Hornet Sentinel': 2, 'Skull Poacher': 2, 'Mantis Soldier': 3, 'Stag Beetle Knight': 3, 'Dice Gambler': 4, 'Thread Puppeteer': 4,
+  'Sun Hawk': 1, 'Clockwork Spirit': 1, 'Gilded Zombie': 2, 'Painting Wraith': 2, 'Mirror Duelist': 3, 'Scarab Knight': 3, 'Mummy Pharaoh': 4, 'Fashion Vampire': 4,
+};
+const THREAT_TXT = {
+  1: 'harmless and a bit comic: clumsy, soft round shapes, big curious eyes, cheap makeshift gear, plain dull colours, no effect at all',
+  2: 'scrappy nuisance: still goofy but trying to look mean, a basic weapon, simple outfit, no effect',
+  3: 'real fighter: confident stance, proper gear, a few sharp shapes',
+  4: 'dangerous: sharper silhouette, better armour or weapon, intense eyes, one strong accent colour',
+  5: 'veteran: imposing, scars or trophies, one small crisp effect',
+  6: 'elite: cool and stylish, a signature ornate costume, a crisp solid aura shape',
+  7: 'deadly: sharp spiky silhouette, glowing eyes, menacing aura shape',
+  8: 'nightmare: terrifying presence, striking unforgettable design, strong crisp effects',
+  9: 'legendary: majestic and iconic, every shape screams power',
+  10: 'apocalyptic: overwhelming, the coolest and scariest design of the whole game',
+};
+const threatOf = (w, kind, i, n) => {
+  if (w === 'rift') return /Rift Emperor|Unbound/.test(n) ? 10 : 9;
+  const tier = kind === 'new' ? NEW_TIER[n] : [1, 1, 2, 2, 3, 3, 4, 4][i];
+  if (!tier) throw new Error('no tier: ' + n);
+  return Math.min(10, WIDX[w] + tier);
+};
+for (const s of SHEETS) {
+  s[2] = s[2].map((e, i) => [...e, threatOf(s[0], s[1], i, e[0])]);
+  if (s[1] === 'new') s[2].sort((a, b) => a[3] - b[3]);
+}
+
 const POS = ['TOP-1', 'TOP-2', 'TOP-3', 'TOP-4', 'BOTTOM-1', 'BOTTOM-2', 'BOTTOM-3', 'BOTTOM-4'];
 const prompt = (w, list) => {
   const d = W[w];
@@ -195,6 +231,10 @@ RULES:
 - Each enemy faces the viewer (front view), full body, stable battle stance.
 - Effects (fire, water, energy) are 1-2 crisp solid shapes stuck to the body.
 
+THREAT LEVEL (very important): the further in the game, the more dangerous and stylish an enemy looks. Each enemy below has a threat from 1 to 10, draw it exactly at that level:
+${[...new Set(list.map((e) => e[3]))].sort((a, b) => a - b).map((t) => `- ${t}/10 = ${THREAT_TXT[t]}.`).join('\n')}
+The difference between threat levels must be obvious at a glance.
+
 LAYOUT (the sheet is cut automatically):
 - Landscape 1536x1024, invisible grid of 4 columns x 2 rows (cells 384x512). One enemy per cell, centred, never wider than 90% of the cell, nothing crossing into another cell.
 - Every enemy's lowest point sits on the same invisible ground line at 94% of the cell height.
@@ -202,7 +242,7 @@ LAYOUT (the sheet is cut automatically):
 - Background fully transparent, or one flat pure ${d.bg === '#00FF00' ? 'green (#00FF00)' : 'magenta (#FF00FF)'} if transparency is impossible (never use that colour inside an enemy). No ground, shadow, scenery, text or frames.
 
 ENEMIES, left to right, top row first:
-${list.map(([n, s, t], i) => `${i + 1}. ${POS[i]}: ${n} (${s === 'B' ? 'BOSS' : s}). ${t}.`).join('\n')}
+${list.map(([n, s, t, th], i) => `${i + 1}. ${POS[i]}: ${n} (size ${s === 'B' ? 'BOSS' : s}, threat ${th}/10). ${t}.`).join('\n')}
 `;
 };
 
@@ -221,6 +261,8 @@ les 2 boss de la Faille et 6 nouveaux monstres fusionnés (moitié un monde, moi
    Si le style dérive après plusieurs planches, rejoins-la.
 3. Vérifie : 8 ennemis dans l'ordre, de face, en couleurs franches (pas de sépia), rien qui déborde, fond transparent ou uni.
 4. Enregistre sous \`art-incoming/monsters/v2/<nom de planche>.png\` et dis-le-moi : je découpe et je branche.
+
+**Danger croissant** : chaque monstre a une note de menace de 1 à 10 (ordre du monde + zone : 1re zone de Leaf = 1, gardien d'Echo = 10). Les premiers sont inoffensifs et un peu comiques, les derniers terrifiants et très stylés.
 
 Ordre conseillé : les 3 mondes de la bêta d'abord (Leaf Village, Orange Town, Soul City).
 
