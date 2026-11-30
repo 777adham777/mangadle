@@ -52,6 +52,13 @@ SHEETS = {
     "b-4": (2, 1, ["echo", "rift"], ["Pillar Lord", "Rift Emperor"]),
     "b-5": (1, 1, ["rift"], ["The Unbound"]),
 }
+# v2 (2026-11-30, docs/MONSTER-SPRITES-V2.md): one mangaka style per world, front view, 4x2 sheets in
+# art-incoming/monsters/v2/, order from tools/monster_v2.json (written by tools/monster_prompts_v2.js).
+# The size class is drawn into the sheet, so v2 foes carry "v": 2 and the arena skips its size table.
+V2 = "--v2" in sys.argv
+if V2:
+    _j = json.loads((ROOT / "tools" / "monster_v2.json").read_text(encoding="utf-8"))
+    SHEETS = {f"v2/{s['file']}": (4, 2, s["world"], [f["name"] for f in s["foes"]], [f["role"] == "guardian" for f in s["foes"]]) for s in _j}
 slug = lambda name: name.lower().replace("'", "").replace(" ", "-")
 
 
@@ -206,10 +213,10 @@ def on_grey(img, h):
 
 
 def slice_sheet(name, dry, registry):
-    cols, rows, realm, foes = SHEETS[name]
+    cols, rows, realm, foes = SHEETS[name][:4]
+    bosses = SHEETS[name][4] if len(SHEETS[name]) > 4 else [name.startswith("b-")] * len(foes)
     sheet = Image.open(INCOMING / f"{name}.png").convert("RGBA")
     alpha = np.asarray(sheet)[:, :, 3]
-    boss = name.startswith("b-")
     ys = cuts(alpha, rows, 1)
     xs_row = [cuts(alpha[ys[r]:ys[r + 1]], cols, 0) for r in range(rows)]   # each row has its own column cuts
     # every connected shape goes to the cell its centre falls in (a lance under a ribbon, a wing over
@@ -224,6 +231,7 @@ def slice_sheet(name, dry, registry):
     previews = []
     for i, foe in enumerate(foes):
         c, r = i % cols, i // cols
+        boss = bosses[i]
         keep = [n for n, k in owner.items() if k == i]
         small = np.isin(lab, keep)
         mask = np.zeros(alpha.shape, bool)
@@ -248,7 +256,7 @@ def slice_sheet(name, dry, registry):
             hard.save(OUT / f"{rel}-hard.webp", quality=QUALITY, method=6)
             if torn:
                 torn.save(OUT / f"{rel}-torn.webp", quality=QUALITY, method=6)
-        registry[foe] = {"p": rel, "h": round(h_share, 3), "a": round(img.width / img.height, 3), "boss": 1 if boss else 0}
+        registry[foe] = {"p": rel, "h": round(h_share, 3), "a": round(img.width / img.height, 3), "boss": 1 if boss else 0, **({"v": 2} if V2 else {})}
         row = [on_grey(img, 300), on_grey(hard, 300)] + ([on_grey(torn, 300)] if torn else [])
         previews.append(row)
     W = max(sum(p.width for p in row) + 10 * len(row) for row in previews)
@@ -262,7 +270,7 @@ def slice_sheet(name, dry, registry):
 
 
 def write_js(registry):
-    order = [f for _, _, _, foes in SHEETS.values() for f in foes]
+    order = [f for s in SHEETS.values() for f in s[3]]
     lines = [f"  {json.dumps(f)}: {json.dumps(registry[f], separators=(',', ': '))}," for f in order if f in registry]
     MAP_JS.write_text(
         "'use strict';\n"
@@ -278,7 +286,7 @@ def write_js(registry):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     dry = "--dry" in sys.argv
-    names = args or [n for n in SHEETS if (INCOMING / f"{n}.png").exists()]
+    names = [a if a in SHEETS else "v2/" + a for a in args] or [n for n in SHEETS if (INCOMING / f"{n}.png").exists()]
     registry = {}
     if MAP_JS.exists():   # keep the foes of sheets not re-sliced this time
         txt = MAP_JS.read_text(encoding="utf-8")

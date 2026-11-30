@@ -17,7 +17,14 @@ for (const k in SKILLS) for (const a of SKILLS[k].actions) {
   for (const o in a.out || {}) (PROD[o] = PROD[o] || []).push({ skill: k, act: a, q: a.out[o] });
   for (const [t, ch, q] of a.extra || []) (EXTRA[t] = EXTRA[t] || []).push({ skill: k, act: a, ch, avg: (q[0] + q[1]) / 2 });
 }
-ZONES.forEach((z, zi) => z.enemies.forEach((e, ei) => { for (const [t, ch, q] of e.drops) (DROPS[t] = DROPS[t] || []).push({ zi, ei, ch, avg: (q[0] + q[1]) / 2, n: z.enemies.length }); }));
+// One entry per item and zone: foes of a stage spawn evenly, so a zone's chance per kill is the sum over its foes / n
+// (several foes of a zone can share a drop, e.g. the twins of bestiary.js).
+ZONES.forEach((z, zi) => z.enemies.forEach((e, ei) => {
+  for (const [t, ch, q] of e.drops) {
+    const L = (DROPS[t] = DROPS[t] || []), s = L.find((x) => x.zi === zi), avg = (q[0] + q[1]) / 2;
+    if (s) { s.avg = (s.avg * s.ch + avg * ch) / Math.max(1e-12, s.ch + ch); s.ch += ch; } else L.push({ zi, ei, ch, avg, n: z.enemies.length });
+  }
+}));
 const simH = () => SIMT / 3600;
 let SIMT = 0;
 const plog = (m) => P.log.push(`[${simH().toFixed(2)}h] ${m}`);

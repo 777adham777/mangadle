@@ -26,11 +26,14 @@ const FOE_SIZE = {
   'Pillar Warrior': 'L', 'Wind Pillar': 'L', 'Sprout Fiend': 'S',
 };
 const foeSize = (n) => { for (const k in FOE_SIZE) if (n.includes(k)) return FOE_SIZE[k]; return 'M'; };
+// A foe with its own sprite uses it (dungeon lords, new foes); else its base foe's, recoloured (Torn, lord).
+// v2 sprites (docs/MONSTER-SPRITES-V2.md) carry their size class in the drawing: top at ~90% of the cell for a boss.
 function foeSprite(e) {
-  const n = e.base || e.name, m = typeof MONSTER_ART !== 'undefined' && MONSTER_ART[n];
+  if (typeof MONSTER_ART === 'undefined') return null;
+  const own = MONSTER_ART[e.name], n = own ? e.name : e.base || e.name, m = own || MONSTER_ART[n];
   if (!m) return null;
-  const torn = !m.boss && e.name !== n && /^Torn /.test(e.name), v = torn ? '-torn' : e.hard || e.lord ? '-hard' : '';
-  const px = m.boss ? BOSS_PX * m.h : FOE_PX * m.h * SIZE_K[foeSize(n)];
+  const torn = !own && !m.boss && /^Torn /.test(e.name), v = torn ? '-torn' : e.hard || (e.lord && !own) ? '-hard' : '';
+  const px = m.v === 2 ? (m.boss ? BOSS_PX : FOE_PX) * m.h / 0.9 : m.boss ? BOSS_PX * m.h : FOE_PX * m.h * SIZE_K[foeSize(n)];
   return { src: `assets/monsters/${m.p}${v}.webp`, h: Math.round(px), a: m.a };
 }
 // Foe portrait: its sprite, else its drawn creature, else its icon.

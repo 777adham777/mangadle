@@ -1,0 +1,892 @@
+[
+ {
+  "file": "shinobi-old",
+  "world": "shinobi",
+  "foes": [
+   {
+    "name": "Bandit Thug",
+    "size": "M",
+    "threat": 1,
+    "role": "old"
+   },
+   {
+    "name": "Rogue Apprentice",
+    "size": "S",
+    "threat": 1,
+    "role": "old"
+   },
+   {
+    "name": "Mist Assassin",
+    "size": "M",
+    "threat": 2,
+    "role": "old"
+   },
+   {
+    "name": "Puppet Drone",
+    "size": "M",
+    "threat": 2,
+    "role": "old"
+   },
+   {
+    "name": "Ninken Alpha",
+    "size": "M",
+    "threat": 3,
+    "role": "old"
+   },
+   {
+    "name": "Stone Golem",
+    "size": "L",
+    "threat": 3,
+    "role": "old"
+   },
+   {
+    "name": "Archive Colossus",
+    "size": "B",
+    "threat": 4,
+    "role": "lord"
+   },
+   {
+    "name": "Ashen Fox Beast",
+    "size": "B",
+    "threat": 4,
+    "role": "guardian"
+   }
+  ]
+ },
+ {
+  "file": "shinobi-new",
+  "world": "shinobi",
+  "foes": [
+   {
+    "name": "Thorn Treant",
+    "size": "L",
+    "threat": 1,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Chakra Moth",
+    "size": "M",
+    "threat": 1,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Paper Bomb Saboteur",
+    "size": "M",
+    "threat": 2,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Iron Boar",
+    "size": "L",
+    "threat": 2,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Twin-Blade Kunoichi",
+    "size": "M",
+    "threat": 3,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Crow Caller",
+    "size": "M",
+    "threat": 3,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Hound-Mask Hunter",
+    "size": "M",
+    "threat": 4,
+    "role": "new",
+    "tier": 4
+   },
+   {
+    "name": "Viper Hermit",
+    "size": "M",
+    "threat": 4,
+    "role": "new",
+    "tier": 4
+   }
+  ]
+ },
+ {
+  "file": "seas-old",
+  "world": "seas",
+  "foes": [
+   {
+    "name": "Navy Recruit",
+    "size": "M",
+    "threat": 2,
+    "role": "old"
+   },
+   {
+    "name": "Cannon Brute",
+    "size": "L",
+    "threat": 2,
+    "role": "old"
+   },
+   {
+    "name": "Merfolk Brawler",
+    "size": "L",
+    "threat": 3,
+    "role": "old"
+   },
+   {
+    "name": "Reef Shark",
+    "size": "M",
+    "threat": 3,
+    "role": "old"
+   },
+   {
+    "name": "Sea Leviathan",
+    "size": "L",
+    "threat": 4,
+    "role": "old"
+   },
+   {
+    "name": "Storm Corsair",
+    "size": "M",
+    "threat": 4,
+    "role": "old"
+   },
+   {
+    "name": "The Drowned Leviathan",
+    "size": "B",
+    "threat": 5,
+    "role": "lord"
+   },
+   {
+    "name": "Admiral of the Tide",
+    "size": "B",
+    "threat": 5,
+    "role": "guardian"
+   }
+  ]
+ },
+ {
+  "file": "seas-new",
+  "world": "seas",
+  "foes": [
+   {
+    "name": "Bubble Jelly",
+    "size": "S",
+    "threat": 2,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Parrot Gunner",
+    "size": "M",
+    "threat": 2,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Cleaver Cook",
+    "size": "M",
+    "threat": 3,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Treasure Crab",
+    "size": "M",
+    "threat": 3,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Walrus Bosun",
+    "size": "L",
+    "threat": 4,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Drowned Deckhand",
+    "size": "M",
+    "threat": 4,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Barnacle Brute",
+    "size": "L",
+    "threat": 5,
+    "role": "new",
+    "tier": 4
+   },
+   {
+    "name": "Iron-Jaw Lieutenant",
+    "size": "L",
+    "threat": 5,
+    "role": "new",
+    "tier": 4
+   }
+  ]
+ },
+ {
+  "file": "soul-old",
+  "world": "soul",
+  "foes": [
+   {
+    "name": "Lesser Husk",
+    "size": "M",
+    "threat": 3,
+    "role": "old"
+   },
+   {
+    "name": "Lurking Husk",
+    "size": "M",
+    "threat": 3,
+    "role": "old"
+   },
+   {
+    "name": "Towering Husk",
+    "size": "L",
+    "threat": 4,
+    "role": "old"
+   },
+   {
+    "name": "Sand Wraith",
+    "size": "M",
+    "threat": 4,
+    "role": "old"
+   },
+   {
+    "name": "Masked Lancer",
+    "size": "L",
+    "threat": 5,
+    "role": "old"
+   },
+   {
+    "name": "Bone Priest",
+    "size": "M",
+    "threat": 5,
+    "role": "old"
+   },
+   {
+    "name": "Catacomb Behemoth",
+    "size": "B",
+    "threat": 6,
+    "role": "lord"
+   },
+   {
+    "name": "Masked Sovereign",
+    "size": "B",
+    "threat": 6,
+    "role": "guardian"
+   }
+  ]
+ },
+ {
+  "file": "soul-new",
+  "world": "soul",
+  "foes": [
+   {
+    "name": "Bat Husk",
+    "size": "M",
+    "threat": 3,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Lantern Husk",
+    "size": "S",
+    "threat": 3,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Wolf Husk",
+    "size": "M",
+    "threat": 4,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Moth Husk",
+    "size": "M",
+    "threat": 4,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Gate Warden",
+    "size": "L",
+    "threat": 5,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Twin-Face Husk",
+    "size": "L",
+    "threat": 5,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Rogue Reaper",
+    "size": "M",
+    "threat": 6,
+    "role": "new",
+    "tier": 4
+   },
+   {
+    "name": "Half-Masked Knight",
+    "size": "M",
+    "threat": 6,
+    "role": "new",
+    "tier": 4
+   }
+  ]
+ },
+ {
+  "file": "ki-old",
+  "world": "ki",
+  "foes": [
+   {
+    "name": "Wasteland Brawler",
+    "size": "M",
+    "threat": 4,
+    "role": "old"
+   },
+   {
+    "name": "Raging Ape",
+    "size": "L",
+    "threat": 4,
+    "role": "old"
+   },
+   {
+    "name": "Sprout Fiend",
+    "size": "S",
+    "threat": 5,
+    "role": "old"
+   },
+   {
+    "name": "Elite Soldier",
+    "size": "M",
+    "threat": 5,
+    "role": "old"
+   },
+   {
+    "name": "Armored Commander",
+    "size": "L",
+    "threat": 6,
+    "role": "old"
+   },
+   {
+    "name": "Horned Mutant",
+    "size": "L",
+    "threat": 6,
+    "role": "old"
+   },
+   {
+    "name": "Pit Overlord",
+    "size": "B",
+    "threat": 7,
+    "role": "lord"
+   },
+   {
+    "name": "Crimson Tyrant",
+    "size": "B",
+    "threat": 7,
+    "role": "guardian"
+   }
+  ]
+ },
+ {
+  "file": "ki-new",
+  "world": "ki",
+  "foes": [
+   {
+    "name": "Patrol Robot",
+    "size": "M",
+    "threat": 4,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Desert Raider",
+    "size": "M",
+    "threat": 4,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "T-Rex Brute",
+    "size": "L",
+    "threat": 5,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Masked Wrestler",
+    "size": "L",
+    "threat": 5,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Boar Warlord",
+    "size": "L",
+    "threat": 6,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Lizard Trooper",
+    "size": "M",
+    "threat": 6,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Chrome Cyborg",
+    "size": "M",
+    "threat": 7,
+    "role": "new",
+    "tier": 4
+   },
+   {
+    "name": "Space Mercenary",
+    "size": "M",
+    "threat": 7,
+    "role": "new",
+    "tier": 4
+   }
+  ]
+ },
+ {
+  "file": "hex-old",
+  "world": "hex",
+  "foes": [
+   {
+    "name": "Grudge Spirit",
+    "size": "M",
+    "threat": 5,
+    "role": "old"
+   },
+   {
+    "name": "Hollow Sorcerer",
+    "size": "M",
+    "threat": 5,
+    "role": "old"
+   },
+   {
+    "name": "Shrine Specter",
+    "size": "M",
+    "threat": 6,
+    "role": "old"
+   },
+   {
+    "name": "Bound Corpse",
+    "size": "L",
+    "threat": 6,
+    "role": "old"
+   },
+   {
+    "name": "Veil Walker",
+    "size": "M",
+    "threat": 7,
+    "role": "old"
+   },
+   {
+    "name": "Elder Curse",
+    "size": "L",
+    "threat": 7,
+    "role": "old"
+   },
+   {
+    "name": "Womb of Curses",
+    "size": "B",
+    "threat": 8,
+    "role": "lord"
+   },
+   {
+    "name": "Cursed Matriarch",
+    "size": "B",
+    "threat": 8,
+    "role": "guardian"
+   }
+  ]
+ },
+ {
+  "file": "hex-new",
+  "world": "hex",
+  "foes": [
+   {
+    "name": "Umbrella Curse",
+    "size": "S",
+    "threat": 5,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Doll Curse",
+    "size": "S",
+    "threat": 5,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Hand Swarm Curse",
+    "size": "M",
+    "threat": 6,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Smile Curse",
+    "size": "M",
+    "threat": 6,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Stitched Nurse",
+    "size": "M",
+    "threat": 7,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Bell Curse",
+    "size": "L",
+    "threat": 7,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Commuter Curse",
+    "size": "L",
+    "threat": 8,
+    "role": "new",
+    "tier": 4
+   },
+   {
+    "name": "Cursed Salaryman",
+    "size": "M",
+    "threat": 8,
+    "role": "new",
+    "tier": 4
+   }
+  ]
+ },
+ {
+  "file": "hunter-old",
+  "world": "hunter",
+  "foes": [
+   {
+    "name": "Rival Examinee",
+    "size": "M",
+    "threat": 6,
+    "role": "old"
+   },
+   {
+    "name": "Swamp Mimic",
+    "size": "M",
+    "threat": 6,
+    "role": "old"
+   },
+   {
+    "name": "Cliff Wyvern",
+    "size": "L",
+    "threat": 7,
+    "role": "old"
+   },
+   {
+    "name": "Bandit Hunter",
+    "size": "M",
+    "threat": 7,
+    "role": "old"
+   },
+   {
+    "name": "Ruin Guardian",
+    "size": "L",
+    "threat": 8,
+    "role": "old"
+   },
+   {
+    "name": "Feral Chimera",
+    "size": "L",
+    "threat": 8,
+    "role": "old"
+   },
+   {
+    "name": "Nest Royal Guard",
+    "size": "B",
+    "threat": 9,
+    "role": "lord"
+   },
+   {
+    "name": "Chimera King",
+    "size": "B",
+    "threat": 9,
+    "role": "guardian"
+   }
+  ]
+ },
+ {
+  "file": "hunter-new",
+  "world": "hunter",
+  "foes": [
+   {
+    "name": "Swamp Toad",
+    "size": "L",
+    "threat": 6,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Fennec Trickster",
+    "size": "S",
+    "threat": 6,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Hornet Sentinel",
+    "size": "M",
+    "threat": 7,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Skull Poacher",
+    "size": "M",
+    "threat": 7,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Mantis Soldier",
+    "size": "M",
+    "threat": 8,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Stag Beetle Knight",
+    "size": "L",
+    "threat": 8,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Dice Gambler",
+    "size": "M",
+    "threat": 9,
+    "role": "new",
+    "tier": 4
+   },
+   {
+    "name": "Thread Puppeteer",
+    "size": "M",
+    "threat": 9,
+    "role": "new",
+    "tier": 4
+   }
+  ]
+ },
+ {
+  "file": "echo-old",
+  "world": "echo",
+  "foes": [
+   {
+    "name": "Masked Vampire",
+    "size": "M",
+    "threat": 7,
+    "role": "old"
+   },
+   {
+    "name": "Sunlight Monk",
+    "size": "M",
+    "threat": 7,
+    "role": "old"
+   },
+   {
+    "name": "Living Statue",
+    "size": "L",
+    "threat": 8,
+    "role": "old"
+   },
+   {
+    "name": "Echo Thief",
+    "size": "M",
+    "threat": 8,
+    "role": "old"
+   },
+   {
+    "name": "Pillar Warrior",
+    "size": "L",
+    "threat": 9,
+    "role": "old"
+   },
+   {
+    "name": "Wind Pillar Guard",
+    "size": "L",
+    "threat": 9,
+    "role": "old"
+   },
+   {
+    "name": "Entombed Pillar Lord",
+    "size": "B",
+    "threat": 10,
+    "role": "lord"
+   },
+   {
+    "name": "Pillar Lord",
+    "size": "B",
+    "threat": 10,
+    "role": "guardian"
+   }
+  ]
+ },
+ {
+  "file": "echo-new",
+  "world": "echo",
+  "foes": [
+   {
+    "name": "Clockwork Spirit",
+    "size": "M",
+    "threat": 7,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Sun Hawk",
+    "size": "M",
+    "threat": 7,
+    "role": "new",
+    "tier": 1
+   },
+   {
+    "name": "Gilded Zombie",
+    "size": "M",
+    "threat": 8,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Painting Wraith",
+    "size": "M",
+    "threat": 8,
+    "role": "new",
+    "tier": 2
+   },
+   {
+    "name": "Mirror Duelist",
+    "size": "M",
+    "threat": 9,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Scarab Knight",
+    "size": "L",
+    "threat": 9,
+    "role": "new",
+    "tier": 3
+   },
+   {
+    "name": "Mummy Pharaoh",
+    "size": "L",
+    "threat": 10,
+    "role": "new",
+    "tier": 4
+   },
+   {
+    "name": "Fashion Vampire",
+    "size": "M",
+    "threat": 10,
+    "role": "new",
+    "tier": 4
+   }
+  ]
+ },
+ {
+  "file": "rift-mix",
+  "world": "rift",
+  "foes": [
+   {
+    "name": "Rift Emperor",
+    "size": "B",
+    "threat": 10,
+    "role": "guardian"
+   },
+   {
+    "name": "The Unbound",
+    "size": "B",
+    "threat": 10,
+    "role": "guardian"
+   },
+   {
+    "name": "Fox Husk",
+    "size": "L",
+    "threat": 9,
+    "role": "fused",
+    "pair": [
+     "shinobi",
+     "soul"
+    ]
+   },
+   {
+    "name": "Admiral Cyborg",
+    "size": "L",
+    "threat": 9,
+    "role": "fused",
+    "pair": [
+     "seas",
+     "ki"
+    ]
+   },
+   {
+    "name": "Curse Statue",
+    "size": "L",
+    "threat": 9,
+    "role": "fused",
+    "pair": [
+     "hex",
+     "echo"
+    ]
+   },
+   {
+    "name": "Beast Pirate",
+    "size": "M",
+    "threat": 9,
+    "role": "fused",
+    "pair": [
+     "hunter",
+     "seas"
+    ]
+   },
+   {
+    "name": "Masked Monk",
+    "size": "M",
+    "threat": 9,
+    "role": "fused",
+    "pair": [
+     "soul",
+     "echo"
+    ]
+   },
+   {
+    "name": "Ninja Curse",
+    "size": "M",
+    "threat": 9,
+    "role": "fused",
+    "pair": [
+     "shinobi",
+     "hex"
+    ]
+   }
+  ]
+ }
+]

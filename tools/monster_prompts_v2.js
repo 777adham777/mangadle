@@ -274,3 +274,17 @@ SHEETS.forEach(([w, kind, list], i) => {
 });
 fs.writeFileSync(ROOT + 'docs/MONSTER-SPRITES-V2.md', md);
 console.log(SHEETS.length, 'sheets', SHEETS.reduce((n, s) => n + s[2].filter((x) => !/existing|dungeon|guardian/.test(x[0]) && s[1] !== 'existing').length, 0), 'new foes');
+
+/* ---------------------------------------------------------------- sheet order for the slicer (tools/slice_monster_sheet.py --v2) */
+const FUSED = { 'Fox Husk': ['shinobi', 'soul'], 'Admiral Cyborg': ['seas', 'ki'], 'Curse Statue': ['hex', 'echo'],
+  'Beast Pirate': ['hunter', 'seas'], 'Masked Monk': ['soul', 'echo'], 'Ninja Curse': ['shinobi', 'hex'] };
+const clean = (n) => n.replace(/ \((dungeon boss|world guardian|existing|existing, final boss)\)$/, '').replace(/^Torn (.*) \(.*\)$/, '$1');
+const json = SHEETS.map(([w, kind, list]) => ({
+  file: `${w}-${kind === 'new' ? 'new' : kind === 'existing' ? 'old' : 'mix'}`, world: w,
+  foes: list.map(([n, size, , threat]) => {
+    const name = clean(n);
+    const role = /world guardian|final boss/.test(n) || name === 'Rift Emperor' ? 'guardian' : /dungeon boss/.test(n) ? 'lord' : FUSED[name] ? 'fused' : kind === 'new' ? 'new' : 'old';
+    return Object.assign({ name, size, threat, role }, FUSED[name] ? { pair: FUSED[name] } : {}, kind === 'new' ? { tier: NEW_TIER[name] } : {});
+  }),
+}));
+fs.writeFileSync(path.join(__dirname, 'monster_v2.json'), JSON.stringify(json, null, 1) + '\n');

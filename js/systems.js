@@ -559,6 +559,8 @@ function updateTear() {
     return en(`Torn ${e.name}`, '', Math.round(L.hp * 1.3), Math.round(L.atk * 1.3), 1100, 2.3, Math.round(L.xp * 1.3), [Math.round(L.gold * 1.1), Math.round(L.gold * 1.5)], drops);
   });
   TEAR.enemies.forEach((x, i) => { x.base = TEAR.enemies[i].name.replace('Torn ', ''); });
+  const fused = typeof fusedTearFoe === 'function' && fusedTearFoe(TEAR.worlds, TEAR.enemies);   // bestiary.js
+  if (fused) TEAR.enemies.push(fused);
   const C = S && S.combat;
   if (C && C.zone != null && ZONES[C.zone] === TEAR) { C.enemy = null; C.respawn = 1; }
 }
