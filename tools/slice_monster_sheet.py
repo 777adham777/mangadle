@@ -3,6 +3,7 @@
     python tools/slice_monster_sheet.py              # every sheet found in art-incoming/monsters/
     python tools/slice_monster_sheet.py w-ki b-2     # only these sheets
     options: --dry (preview only, writes nothing in assets/ or js/)
+             --raw (skip the cleanup pass: magenta keying, flat palette, speck removal)
 
 For each foe the script:
   1. finds its cell (3x2 grid of 512 px for a world sheet, two 768x1024 cells for a guardian sheet,
@@ -140,6 +141,89 @@ def crop_drawing(cell):
     return padded, (x0, y0, x1, y1), touch
 
 
+# ------------------------------------------------------------------ cleanup
+# ChatGPT art is never truly flat: noise, JPEG-like blotches, 8 nuances of one colour, a pink fringe
+# where the magenta background bled into the outline. The cleanup pass makes every sprite look
+# digitally flatted: magenta keyed out, a small palette per sprite, near-identical colours merged,
+# lone specks removed. --raw skips it.
+CLEAN = "--raw" not in sys.argv
+CLEAN_COLORS = 24      # palette size before merging (base colours + their shadow + black + white, per sprite)
+CLEAN_MERGE = 22       # two palette colours closer than this (weighted RGB) become one
+W_RGB = np.array([2.0, 4.0, 3.0], np.float32) ** 0.5
+
+
+def magentaness(rgb):
+    r, g, b = (rgb[:, :, k].astype(np.int16) for k in range(3))
+    return np.minimum(r, b) - g, np.abs(r - b)
+
+
+def key_magenta(sheet):
+    """A sheet drawn on flat #FF00FF (no transparency): key the magenta out, holes in bodies included,
+    and drop the pink fringe left on the outline. A sheet that is already transparent is untouched."""
+    arr = np.asarray(sheet).copy()
+    if (arr[:, :, 3] < ALPHA_MIN).mean() > 0.05:
+        return sheet
+    m, diff = magentaness(arr[:, :, :3])
+    bg = (m > 150) & (diff < 70) & (arr[:, :, 0] > 190)
+    # the fringe: still clearly magenta-tinted, right next to the background
+    near = np.asarray(Image.fromarray(bg.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+    fringe = near & (m > 45) & (diff < 110)
+    arr[bg | fringe] = 0
+    return Image.fromarray(arr)
+
+
+def nearest(px, pal):
+    """Index of the nearest palette colour for each pixel (weighted RGB), in chunks."""
+    p = pal.astype(np.float32) * W_RGB
+    out = np.empty(len(px), np.int32)
+    for s in range(0, len(px), 65536):
+        q = px[s:s + 65536].astype(np.float32) * W_RGB
+        out[s:s + 65536] = ((q[:, None, :] - p[None, :, :]) ** 2).sum(2).argmin(1)
+    return out
+
+
+def clean(img):
+    """Flatten one sprite: small palette, merged look-alike colours, no specks, crisp alpha."""
+    arr = np.asarray(img).copy()
+    a = arr[:, :, 3]
+    body = a >= 128
+    if body.sum() < 64:
+        return img
+    core = np.asarray(Image.fromarray(body.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(5))) > 0
+    src = arr[:, :, :3][core if core.sum() > 256 else body]
+    q = Image.fromarray(src.reshape(-1, 1, 3)).quantize(CLEAN_COLORS, method=Image.Quantize.MEDIANCUT, kmeans=4, dither=Image.Dither.NONE)
+    pal = np.array(q.getpalette()[:3 * CLEAN_COLORS], np.float32).reshape(-1, 3)
+    counts = np.bincount(np.asarray(q).ravel(), minlength=len(pal))
+    # merge look-alikes into the most used of them
+    kept = []
+    for k in np.argsort(-counts):
+        if counts[k] == 0:
+            continue
+        if not any(((pal[k] - pal[j]) * W_RGB).__pow__(2).sum() ** 0.5 < CLEAN_MERGE for j in kept):
+            kept.append(k)
+    pal = pal[kept]
+    ys, xs = np.nonzero(a > 0)
+    idx = np.full(a.shape, -1, np.int32)
+    idx[ys, xs] = nearest(arr[ys, xs, :3], pal)
+    # lone specks: a pixel no neighbour shares takes the most common colour around it (twice)
+    H, W = a.shape
+    for _ in range(2):
+        pad = np.pad(idx, 1, constant_values=-1)
+        nb = np.stack([pad[1 + dy:H + 1 + dy, 1 + dx:W + 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx])
+        same = (nb == idx[None]).sum(0)
+        for y, x in zip(*np.nonzero((same == 0) & (idx >= 0))):
+            v = nb[:, y, x]
+            v = v[v >= 0]
+            if len(v):
+                idx[y, x] = np.bincount(v).argmax()
+    ys, xs = np.nonzero(idx >= 0)
+    arr[ys, xs, :3] = np.clip(pal[idx[ys, xs]], 0, 255).astype(np.uint8)
+    # crisp edge: solid inside, one soft step at the border, nothing faint
+    arr[:, :, 3] = np.where(a >= 160, 255, np.where(a >= 64, 128, 0)).astype(np.uint8)
+    arr[arr[:, :, 3] == 0] = 0
+    return Image.fromarray(arr)
+
+
 # ------------------------------------------------------------------ variants
 def rim(img, color, width):
     """A solid outline of `color` around the drawing, under it."""
@@ -216,6 +300,8 @@ def slice_sheet(name, dry, registry):
     cols, rows, realm, foes = SHEETS[name][:4]
     bosses = SHEETS[name][4] if len(SHEETS[name]) > 4 else [name.startswith("b-")] * len(foes)
     sheet = Image.open(INCOMING / f"{name}.png").convert("RGBA")
+    if CLEAN:
+        sheet = key_magenta(sheet)
     alpha = np.asarray(sheet)[:, :, 3]
     ys = cuts(alpha, rows, 1)
     xs_row = [cuts(alpha[ys[r]:ys[r + 1]], cols, 0) for r in range(rows)]   # each row has its own column cuts
@@ -245,6 +331,8 @@ def slice_sheet(name, dry, registry):
         h_share = (box[3] - box[1]) / cell_h
         folder = realm[i] if isinstance(realm, list) else realm
         img = fit(img, boss)
+        if CLEAN:
+            img = clean(img)
         hard = hard_variant(img)
         torn = None if boss else torn_variant(img, zlib.crc32(foe.encode()))
         rel = f"{folder}/{slug(foe)}"
