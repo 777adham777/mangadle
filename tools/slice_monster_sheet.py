@@ -60,6 +60,12 @@ V2 = "--v2" in sys.argv
 if V2:
     _j = json.loads((ROOT / "tools" / "monster_v2.json").read_text(encoding="utf-8"))
     SHEETS = {f"v2/{s['file']}": (4, 2, s["world"], [f["name"] for f in s["foes"]], [f["role"] == "guardian" for f in s["foes"]]) for s in _j}
+    # 2026-12-01 epic boss redraw (low angle, aura, flat cel colours): 3x2 cells of 512, beta worlds' guardians
+    # and dungeon lords. Sliced last; these foes are skipped on their old sheets while this sheet exists.
+    SHEETS["v2/bosses-epic"] = (3, 2, ["seas", "seas", "shinobi", "shinobi", "soul", "soul"],
+        ["Admiral of the Tide", "The Drowned Leviathan", "Ashen Fox Beast", "Archive Colossus", "Masked Sovereign", "Catacomb Behemoth"],
+        [True, False, True, False, True, False])
+OVERRIDES = [n for n in SHEETS if n.endswith("-epic")]
 slug = lambda name: name.lower().replace("'", "").replace(" ", "-")
 
 
@@ -315,8 +321,12 @@ def slice_sheet(name, dry, registry):
         owner[n] = r * cols + max(k for k in range(cols) if cx >= xs[k])
     f = 2
     previews = []
+    redrawn = {f for o in OVERRIDES if o != name and (INCOMING / f"{o}.png").exists() for f in SHEETS[o][3]}
     for i, foe in enumerate(foes):
         c, r = i % cols, i // cols
+        if foe in redrawn:
+            print(f"  {foe:22s} skipped: redrawn on another sheet")
+            continue
         boss = bosses[i]
         keep = [n for n, k in owner.items() if k == i]
         small = np.isin(lab, keep)
@@ -358,7 +368,7 @@ def slice_sheet(name, dry, registry):
 
 
 def write_js(registry):
-    order = [f for s in SHEETS.values() for f in s[3]]
+    order = list(dict.fromkeys(f for s in SHEETS.values() for f in s[3]))
     lines = [f"  {json.dumps(f)}: {json.dumps(registry[f], separators=(',', ': '))}," for f in order if f in registry]
     MAP_JS.write_text(
         "'use strict';\n"
