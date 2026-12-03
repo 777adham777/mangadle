@@ -2,7 +2,7 @@
    Bump VERSION on every deploy so players get the new files. */
 // Only the game itself is cached at install (~2 MB). Pictures (item icons, foes, scenes: ~33 MB) are cached
 // the first time the game shows them, so a phone does not download every world on the first visit.
-const VERSION = 'anime-idle-rpg-v203';
+const VERSION = 'anime-idle-rpg-v204';
 // Pictures live in their own cache, kept across versions: served at once, refreshed in the background.
 const ART_CACHE = 'anime-idle-rpg-art';
 const SHELL = [
@@ -17,6 +17,7 @@ const SHELL = [
   './css/foes.css',
   './css/fx.css',
   './css/anim-combat.css',
+  './css/vfx.css',
   './css/anim-ui.css',
   './css/background-art.css',
   './css/chest.css',
@@ -92,6 +93,8 @@ const SHELL = [
   './js/guide.js',
   './js/ui.js',
   './js/draw-util.js',
+  './js/vfx-data.js',
+  './js/vfx.js',
   './js/monster-art.js',
   './js/creatures.js',
   './js/arena.js',
@@ -133,6 +136,7 @@ const SHELL = [
   './js/sfx.js',
   './js/beta.js',
   './js/telemetry-ui.js',
+  './js/vfx-events.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

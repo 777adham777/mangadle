@@ -37,7 +37,7 @@ function revealHTML(id, source) {
   const rows = fx.rows.slice(0, 4).map(([icon, label, val]) => `<li>${ui(icon)}<span>${esc(label)}</span><b>${esc(String(val))}</b></li>`).join('');
   const use = revealUse(id), at = (S.stats.foundAt || {})[id], first = at != null && Date.now() - at < 4000;
   return `<div class="rv" style="--c1:${c1};--c2:${c2}" data-r="${r}">
-    <i class="rv-dim"></i><i class="rv-beam"></i><i class="rv-ring"></i><i class="rv-ring two"></i><i class="rv-rays"></i>
+    <i class="rv-dim"></i>
     <div class="rv-card">
       <div class="rv-kick">${r >= 5 ? 'Legendary drop' : r >= 4 ? 'Epic drop' : 'Rare drop'}${first ? '<em>New</em>' : ''}</div>
       <div class="rv-art">${itemIc(id)}</div>
@@ -57,6 +57,7 @@ function revealNext() {
   box.className = 'rv-wrap';
   box.innerHTML = revealHTML(id, source);
   document.body.appendChild(box);
+  revealFx(box, r);
   const close = () => {
     if (!revealOn || revealOn.box !== box) return;
     clearTimeout(revealOn.t);
@@ -68,6 +69,22 @@ function revealNext() {
   box.addEventListener('click', close);
   // the card can only be skipped once it has turned over
   setTimeout(() => box.classList.add('live'), 450);
+}
+// The light of the drop (js/vfx.js): a beam of its rarity's colour lands as the card arrives, then fades, a flash as the card turns,
+// a star burst on the item, sparkles while it shows.
+const RV_BEAM = { 2: ':uncommon', 4: ':epic', 5: ':legendary', 6: ':mythic' };
+const RV_FLASH = { 1: ':emerald', 2: ':emerald', 3: ':rare', 4: ':epic', 6: ':mythic' };
+function revealFx(box, r) {
+  const rv = box.querySelector('.rv'), card = box.querySelector('.rv-card');
+  if (!rv || !card || typeof vfx !== 'function') return;
+  const W = rv.clientWidth, H = rv.clientHeight, cy = card.offsetTop + card.offsetHeight / 2;
+  const s = Math.max(4, Math.min(8, Math.round(H / 130)));
+  vfx('ui/loot-beam' + (RV_BEAM[r] || ''), rv, W / 2, cy + card.offsetHeight * 0.2, { s, dur: 1000, fade: 550, cls: 'beam front', blend: 'screen', alpha: 0.85 });
+  const fs = Math.max(3, Math.round(card.offsetWidth / 56));
+  vfx('ui/card-reveal-flash' + (RV_FLASH[r] || ''), rv, W / 2, cy, { s: fs, delay: 260, cls: 'front' });
+  const art = card.querySelector('.rv-art');
+  if (art) setTimeout(() => { if (box.isConnected) vfxAt('ui/star-burst-pickup', art, { s: 4 }); }, 700);
+  if (r >= 5) setTimeout(() => { if (box.isConnected) vfx('ui/treasure-glint', rv, W / 2 + card.offsetWidth * 0.42, cy - card.offsetHeight * 0.4, { s: 3, dur: 2400, cls: 'front' }); }, 900);
 }
 function dropReveal(id, source) {
   if (SIM || !ITEMS[id] || document.hidden) return false;

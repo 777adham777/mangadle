@@ -6,6 +6,7 @@
    float above it; its drops sit in a corner, the farm rates in the other.
    You live in the command dock under the stage (ui.js VIEWS.battle): your HP,
    your swing, your techniques, your food.
+   Every effect (impacts, casts, auras, the floor's ambient life) is a PVFX sprite played by js/vfx.js.
    Every foe is a painted sprite (js/monster-art.js, made by tools/slice_monster_sheet.py),
    animated in CSS: it breathes, coils before a blow, lunges at you, flashes when hit, falls.
    Variants: Hardcore and Rift Tear foes use their own image, Ascension tiers recolour it.
@@ -65,9 +66,6 @@ function foeTagsHTML(e) {
   for (const id in tr) out.push(chip(TRAITS[id].icon, TRAITS[id].name, TRAITS[id].desc(tr[id]), (S.combat.affix || []).some((a) => a[0] === id) ? 'affix' : 'trait'));
   return out.join('');
 }
-// Idle life on the floor: motes drifting up in the stage's colour, dust stirring at the foe's feet (CSS only).
-const CB_AMB = [...Array(9)].map((_, i) => `<i style="left:${(i * 11.3 + 4) % 100}%;--d:${(6 + (i * 1.7) % 5).toFixed(1)}s;animation-delay:${(-i * 1.37).toFixed(2)}s;--sx:${i % 2 ? 18 : -14}px"></i>`).join('')
-  + '<b class="cb-dust foe"></b>';
 // The farm rates, top right of the stage (once: the activity bar hides its numbers on this page).
 function gsRatesHTML() {
   const c = combatRates();
@@ -112,7 +110,7 @@ function stageHTML() {
   }
   return `<div class="arena-art-bg" data-combat-bg="${realm}" aria-hidden="true"></div>
     <div class="ar-floor" style="--rc:${rc(realm)}">
-      <div class="cb-amb" aria-hidden="true">${CB_AMB}</div>
+      <div class="cb-amb" aria-hidden="true"></div>
       ${foe}
     </div>
     ${plate}${z && e && !z.dungeon ? gsRatesHTML() : ''}${side}`;
@@ -216,13 +214,13 @@ function cbFam(id) {
 }
 // Per family, in turn: the impact, more impacts (ms after the first), a projectile [kind, flight ms].
 const CB_SEQ = {
-  blade: [{ fx: 'slash' }, { fx: 'rise' }, { fx: 'slash' }, { fx: 'pierce' }],
+  blade: [{ fx: 'slash' }, { fx: 'draw' }, { fx: 'rise' }, { fx: 'slash' }, { fx: 'pierce' }],
   quick: [{ fx: 'x', extra: [110] }, { fx: 'x', extra: [110] }],
   heavy: [{ fx: 'smash' }],
   spear: [{ fx: 'pierce' }, { fx: 'pierce', extra: [130] }],
   bow: [{ fx: 'arrow', proj: 'arrow', fly: 160 }],
   gun: [{ fx: 'shot', proj: 'bullet', fly: 90 }, { fx: 'shot', proj: 'bullet', fly: 90, extra: [100] }],
-  fist: [{ fx: 'punch', extra: [120] }, { fx: 'punch' }],
+  fist: [{ fx: 'punch', extra: [120] }, { fx: 'upper' }],
 };
 const cbOk = () => inBattleView() && !document.hidden && !!document.querySelector('.ar-floor');
 const cbFloorEl = () => document.querySelector('.ar-floor');
@@ -285,81 +283,55 @@ function cbHurt(big) {
   retrigger(me, 'jolt');
   if (big) cbShake(big === 2 ? 8 : 5);
 }
-// ---- impact drawings (centred, 120x120)
-const cbStar = (n, ra, rb) => { const p = []; for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n - Math.PI / 2, r = i % 2 ? rb : ra; p.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`); } return p.join(' '); };
-const CB_ART = {
-  slash: (c) => `<path d="M-56,-36 Q2,0 58,32 Q-4,-12 -56,-36Z" fill="${c}" opacity=".6" transform="scale(1.08)"/><path d="M-52,-32 Q0,-2 54,29 Q-4,-10 -52,-32Z" fill="#fff"/>`,
-  rise: (c) => `<path d="M-56,36 Q2,0 58,-32 Q-4,12 -56,36Z" fill="${c}" opacity=".6" transform="scale(1.08)"/><path d="M-52,32 Q0,2 54,-29 Q-4,10 -52,32Z" fill="#fff"/>`,
-  x: (c) => `<path d="M-46,-36 Q0,-4 46,34 Q-6,-12 -46,-36Z" fill="${c}" opacity=".7"/><path d="M-44,-33 Q0,-4 44,31 Q-4,-10 -44,-33Z" fill="#fff"/><path d="M-46,36 Q0,4 46,-34 Q-6,12 -46,36Z" fill="${c}" opacity=".7"/><path d="M-44,33 Q0,4 44,-31 Q-4,10 -44,33Z" fill="#fff"/>`,
-  pierce: (c) => `<path d="M-60,0 L26,-9 L60,0 L26,9Z" fill="${c}" opacity=".6"/><path d="M-56,0 L28,-5 L56,0 L28,5Z" fill="#fff"/><polygon points="${cbStar(6, 22, 7)}" fill="#fff" stroke="${c}" stroke-width="2.5" transform="translate(30,0)"/>`,
-  smash: (c) => `<circle r="40" fill="none" stroke="${c}" stroke-width="5" opacity=".7" class="cb-ring"/><polygon points="${cbStar(9, 52, 18)}" fill="#fff" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>`,
-  punch: (c) => `<circle r="30" fill="none" stroke="#fff" stroke-width="5" class="cb-ring"/><polygon points="${cbStar(8, 34, 13)}" fill="#fff" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`,
-  arrow: (c) => `<polygon points="${cbStar(7, 26, 9)}" fill="#fff" stroke="${c}" stroke-width="2.5"/>`,
-  shot: () => `<circle cx="-8" cy="-6" r="13" fill="#d8d4cc" opacity=".5"/><polygon points="${cbStar(8, 24, 8)}" fill="#fff6d0" stroke="#ff9a2b" stroke-width="3"/>`,
-  claw: (c) => [-16, 0, 16].map((d) => `<path d="M${-26 + d},-40 Q${-2 + d},-6 ${18 + d},38" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" opacity=".7"/><path d="M${-26 + d},-40 Q${-2 + d},-6 ${18 + d},38" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`).join(''),
-  magic: (c) => `<circle r="34" fill="none" stroke="${c}" stroke-width="5" class="cb-ring"/><polygon points="${cbStar(8, 38, 12)}" fill="#fff" stroke="${c}" stroke-width="3"/><circle r="12" fill="${c}" opacity=".7"/>`,
-  fire: (c) => [0, 60, 120, 180, 240, 300].map((a) => `<path d="M0,0 Q-14,-26 0,-50 Q14,-26 0,0Z" fill="${c}" stroke="#ffe08a" stroke-width="2" transform="rotate(${a})"/>`).join('') + '<circle r="16" fill="#fff6c8"/>',
-  shield: () => `<polygon points="${[0, 60, 120, 180, 240, 300].map((a) => `${(Math.cos(a * Math.PI / 180) * 40).toFixed(1)},${(Math.sin(a * Math.PI / 180) * 40).toFixed(1)}`).join(' ')}" fill="rgba(150,220,255,.25)" stroke="#bff0ff" stroke-width="4" class="cb-ring"/>`,
-  whiff: () => '<path d="M-50,-10 Q0,-26 50,-12 M-40,8 Q4,-6 46,6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>',
+// ---- impacts: every one is a sprite from the PVFX pack (js/vfx.js)
+// kind → sprite. The blade's draw cut takes your weapon's rarity colour (Epic void, Legendary holy, Mythic crimson).
+const CB_FX = {
+  slash: 'melee/sword-combo', rise: 'melee/greatsword-sweep', draw: 'melee/quickdraw-slash', x: 'melee/dagger-slash', pierce: 'melee/spear-thrust',
+  smash: 'impacts/hit-spark', punch: 'impacts/punch-hit', upper: 'melee/uppercut', arrow: 'projectiles/arrow-impact', shot: 'explosions/small-explosion',
+  claw: 'melee/shadow-claw', magic: 'impacts/magic-hit', fire: 'projectiles/fireball-impact', shield: 'impacts/block-guard', whiff: 'movement/dodge-roll-whoosh',
+  reap: 'melee/scythe-reap', bolt: 'projectiles/lightning-bolt-impact', arcane: 'projectiles/arcane-bolt-impact', shuriken: 'projectiles/shuriken-impact',
 };
-// particles per impact: [kind, count] (sparks fly with the blow; debris falls; dust and embers rise)
-const CB_PARTS = { slash: [['spark', 5]], rise: [['spark', 5]], x: [['spark', 6]], pierce: [['spark', 4]], smash: [['debris', 5], ['dust', 3]], punch: [['spark', 4], ['dust', 2]],
-  arrow: [['spark', 3], ['debris', 2]], shot: [['spark', 4], ['dust', 2]], claw: [['spark', 4]], magic: [['spark', 6]], fire: [['ember', 7]], shield: [['spark', 4]], whiff: [] };
+const CB_DRAW_VAR = { 4: ':void', 5: ':holy', 6: ':crimson' };
+// sprites that point along +x (rotated freely); the others only tilt a little
+const CB_AIM = { pierce: 1, arrow: 1, bolt: 1, arcane: 1, shuriken: 1 };
+const cbSc = () => { const f = cbFloorEl(); return f && f.offsetHeight < 300 ? 2 : 3; };
+const cbLoopMs = (id, k) => { const D = VFX_DATA[id]; return D ? D[4] * D[5] * (k || 1) : 600; };
 let cbLive = 0;
 function cbFx(x, y, kind, col, o) {
   o = o || {};
   const f = cbFloorEl();
-  if (!f || cbLive > 8 || !CB_ART[kind]) return;
-  const calm = calmMotion(), big = !!o.big, dir = o.dir || 1;
-  let parts = '';
-  if (!calm) for (const [pk, n0] of CB_PARTS[kind] || []) {
-    const n = Math.round(n0 * (big ? 1.7 : 1));
-    for (let i = 0; i < n; i++) {
-      const a = pk === 'spark' ? 30 + Math.random() * 120 : -60 + Math.random() * 120, r = (pk === 'spark' ? 34 : 22) + Math.random() * (big ? 46 : 28);
-      const x2 = Math.round(Math.sin(a * Math.PI / 180) * r), y2 = Math.round(-Math.cos(a * Math.PI / 180) * r);
-      parts += `<i class="cbp p-${pk}" style="--a:${Math.round(a)}deg;--r:${Math.round(-r)}px;--x:${x2}px;--y:${pk === 'debris' ? -Math.round(14 + Math.random() * 26) : y2}px;--d:${Math.round(320 + Math.random() * 260)}ms"></i>`;
-    }
-  }
-  const el = document.createElement('div');
-  el.className = `cbfx k-${kind}${big ? ' big' : ''}${o.near ? ' near' : ''}`;
-  el.style.cssText = `left:${Math.round(x)}px;top:${Math.round(y)}px;--c:${col || '#fff'};--s:${dir};--rot:${Math.round(o.rot != null ? o.rot : Math.random() * 40 - 20)}deg`;
-  el.innerHTML = `<svg viewBox="-60 -60 120 120">${CB_ART[kind](col || '#fff')}</svg>${parts}`;
-  f.appendChild(el);
+  if (!f || cbLive > 10) return;
+  let id = typeof kind === 'string' && kind.includes('/') ? kind : CB_FX[kind];
+  if (!id) return;
+  if (kind === 'draw' && o.r && CB_DRAW_VAR[o.r]) id += CB_DRAW_VAR[o.r];
+  const big = !!o.big, s = (o.near ? 4 : cbSc()) + (big ? 1 : 0);
+  const rot = o.rot != null ? o.rot : CB_AIM[kind] ? -20 + Math.random() * 40 : Math.random() * 30 - 15;
+  const h = vfx(id, f, x, y, { s, rot, flip: o.dir ? o.dir < 0 : Math.random() < 0.5, filter: o.filter, cls: o.near ? 'near' : '' });
+  if (!h) return;
   cbLive++;
-  setTimeout(() => { el.remove(); cbLive--; }, calm ? 420 : 720);
-  if (big && !calm) {
-    const fl = document.createElement('div');
-    fl.className = 'cbflash';
-    fl.style.cssText = `left:${Math.round(x)}px;top:${Math.round(y)}px`;
-    f.appendChild(fl);
-    setTimeout(() => fl.remove(), 260);
+  setTimeout(() => cbLive--, cbLoopMs(id));
+  if (big) {
+    vfx('impacts/crit-hit', f, x, y, { s: s - 1, rot: Math.random() * 40 - 20, flip: Math.random() < 0.5, cls: o.near ? 'near' : '' });
+    if (big === 2 && !o.near) { const b = cbBox(); if (b) vfx('impacts/shockwave-ring', f, b.cx, b.y + b.h * 0.94, { s: cbSc() + 1, cls: 'back' }); }
   }
 }
-// A projectile from you (the bottom of the screen) to the foe: it shrinks as it flies away.
+// A projectile from you (the bottom of the screen) to the foe: its flight loop, shrinking as it flies away.
 const CB_PROJ = {
-  arrow: '<svg viewBox="-24 -7 48 14"><path d="M-20,0 H15" stroke="#c9a46a" stroke-width="2.6"/><path d="M14,-4.5 L23,0 L14,4.5Z" fill="#dfe4ee" stroke="#111" stroke-width="1.2"/><path d="M-20,0 l-3,-5 h5 l3,5 l-3,5 h-5z" fill="#e8443a" stroke="#111" stroke-width="1"/></svg>',
-  bullet: '<svg viewBox="-24 -7 48 14"><ellipse cx="14" cy="0" rx="11" ry="5.5" fill="#ffb23a" opacity=".45"/><ellipse cx="14" cy="0" rx="7" ry="3.4" fill="#fff6c8"/></svg>',
-  kunai: '<svg viewBox="-24 -7 48 14"><path d="M-6,0 L10,-4 L22,0 L10,4Z" fill="#dfe4ee" stroke="#111" stroke-width="1.3"/><path d="M-16,-1.6 H-6 V1.6 H-16Z" fill="#5a3d26"/><circle cx="-19" cy="0" r="3" fill="none" stroke="#111" stroke-width="1.6"/></svg>',
-  ball: '<svg viewBox="-24 -12 48 24"><circle cx="10" cy="0" r="11" fill="#ff9a3a" opacity=".45"/><circle cx="12" cy="0" r="8" fill="#2a2a30" stroke="#111" stroke-width="1.5"/><circle cx="9.5" cy="-3" r="2.2" fill="#8a8a95"/></svg>',
-  ki: '<svg viewBox="-24 -16 48 32"><circle cx="8" r="15" fill="#7df9ff" opacity=".35"/><circle cx="9" r="10" fill="#bffcff"/><circle cx="10" r="5" fill="#fff"/></svg>',
-  orb: '<svg viewBox="-24 -12 48 24"><circle cx="10" r="11" fill="#9be15d" opacity=".4"/><circle cx="11" r="6" fill="#e9ffd8"/></svg>',
-  talisman: '<svg viewBox="-24 -12 48 24"><rect x="0" y="-10" width="13" height="20" rx="1" fill="#f4ecd4" stroke="#111" stroke-width="1.3"/><path d="M6.5,-6 v12 M3,-2 h7 M3,3 h7" stroke="#c42a2a" stroke-width="1.6"/></svg>',
+  arrow: 'projectiles/arrow-flight', bullet: 'scifi/bullet-tracer', kunai: 'projectiles/shuriken-flight', ball: 'projectiles/fireball-flight',
+  ki: 'projectiles/lightning-bolt-flight', orb: 'projectiles/arcane-bolt-flight',
 };
 function cbProj(kind, fly, delay, to) {
-  if (calmMotion()) return;
+  if (calmMotion() || !CB_PROJ[kind]) return;
   const go = () => {
     const f = cbFloorEl();
     if (!f) return;
     const [x0, y0] = cbYouAt(), [x1, y1] = to || cbHitAt();
     const r = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
-    const el = document.createElement('div');
-    el.className = `cbproj j-${kind}`;
-    el.innerHTML = CB_PROJ[kind] || CB_PROJ.orb;
-    f.appendChild(el);
-    const T = (x, y, s) => `translate(${Math.round(x)}px,${Math.round(y)}px) rotate(${Math.round(r)}deg) scale(${s})`;
-    const a = el.animate([{ transform: T(x0, y0, 2.2), opacity: 0.5 }, { transform: T((x0 + x1) / 2, (y0 + y1) / 2 - 20, 1.4), opacity: 1, offset: 0.5 }, { transform: T(x1, y1, 0.9), opacity: 1 }], { duration: fly, easing: 'cubic-bezier(.3,.6,.6,1)' });
-    a.onfinish = () => el.remove();
-    setTimeout(() => el.remove(), fly + 200);
+    const h = vfx(CB_PROJ[kind], f, x0, y0, { s: cbSc(), rot: r, loop: 1, dur: fly + 40, cls: 'near' });
+    if (!h) return;
+    const T = (x, y, k) => `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${k})`;
+    h.el.animate([{ transform: T(0, 0, 1.5), opacity: 0.6 }, { transform: T((x1 - x0) / 2, (y1 - y0) / 2 - 20, 1.15), opacity: 1, offset: 0.5 }, { transform: T(x1 - x0, y1 - y0, 0.75), opacity: 1 }],
+      { duration: fly, easing: 'cubic-bezier(.3,.6,.6,1)', fill: 'forwards' });
   };
   if (delay > 0) setTimeout(go, delay); else go();
 }
@@ -373,7 +345,7 @@ function cbFloat(delay, cls, i) {
   if (delay > 0) { const d = Math.min(650, Math.round(delay)); f.style.animationDelay = d + 'ms'; f.style.animationDuration = 1100 - d + 'ms'; }
 }
 const cbWeight = (share) => (share >= 0.2 ? 'cb-huge' : share >= 0.08 ? 'cb-big' : share < 0.02 ? 'cb-small' : '');
-const cbCol = () => { const id = S.equip && S.equip.weapon; return id && ITEMS[id] ? RCOL[Math.min(6, rarity(id))] : '#ffd9a0'; };
+const cbRar = () => { const id = S.equip && S.equip.weapon; return id && ITEMS[id] ? rarity(id) : 0; };
 // Your blow lands on the foe (after `at` ms): the impact, the flash and push, more impacts for combos.
 function cbLand(v, d, at, big) {
   const go = () => {
@@ -382,15 +354,18 @@ function cbLand(v, d, at, big) {
     if (d.dodge) {
       const el = cbArt(), s = Math.random() < 0.5 ? -1 : 1;
       if (el && el.animate && !calmMotion()) el.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${26 * s}px)`, opacity: 0.55, offset: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,.8,.3,1)' });
-      cbFx(x - 30 * s, y, 'whiff', '#fff');
+      const b = cbBox();
+      if (b) cbFx(b.cx + 30 * s, b.y + b.h * 0.92, 'whiff', null, { dir: s, rot: 0 });
       return;
     }
-    const kind = d.blocked && !d.label && d.dmg === d.blocked ? 'shield' : v.fx, col = v.col || cbCol();
-    cbFx(x, y, kind, col, { big });
+    const kind = d.blocked && !d.label && d.dmg === d.blocked ? 'shield' : v.fx, r = cbRar();
+    cbFx(x, y, kind, null, { big, r });
     cbKnock(big, kind);
     if (big) cbShake(big === 2 ? 7 : 5);
-    for (const ms of v.extra || []) setTimeout(() => { if (!cbOk()) return; const [x2, y2] = cbHitAt(); cbFx(x2, y2, kind, col); cbKnock(false); }, ms);
-    if (kind === 'smash') { const b = cbBox(); if (b) cbFx(b.cx, b.y + b.h * 0.92, 'smash', '#cfc4b4', { rot: 0 }); }
+    for (const ms of v.extra || []) setTimeout(() => { if (!cbOk()) return; const [x2, y2] = cbHitAt(); cbFx(x2, y2, kind, null, { r }); cbKnock(false); }, ms);
+    if (kind === 'smash') { const b = cbBox(); if (b) vfx('melee/hammer-smash', cbFloorEl(), b.cx, b.y + b.h * 0.96, { s: cbSc() + 1, cls: 'back' }); }
+    if (v.feet) { const b = cbBox(); if (b) vfx(v.feet, cbFloorEl(), b.cx, b.y + b.h * 0.96, { s: cbSc() + 1, dur: v.feetMs || cbLoopMs(v.feet), fade: 300, cls: 'back' }); }
+    if (v.body) { const b = cbBox(); if (b) vfx(v.body, cbFloorEl(), b.cx, b.y + b.h * 0.96, { s: cbSc() + 1, dur: v.bodyMs || cbLoopMs(v.body), fade: 300, cls: 'aura' }); }
   };
   if (at > 0) setTimeout(go, at); else go();
 }
@@ -403,7 +378,8 @@ function cbSwingP(d) {
   cbLand(v, d, at, big);
   return { at, big, share };
 }
-// The foe's swing: it lunges at you, and its blow lands on the screen.
+// The foe's swing: it lunges at you, and its blow lands on the screen (red claws, close to the camera).
+const CB_RED = 'hue-rotate(95deg) saturate(1.5) brightness(1.1)';
 function cbSwingE(d) {
   const c = foePng() || foeCr();
   if (c) { c.classList.remove('cb-coil'); retrigger(c, 'atk'); }
@@ -412,8 +388,9 @@ function cbSwingE(d) {
   setTimeout(() => {
     if (!cbOk()) return;
     const [x, y] = cbYouAt();
-    if (d.dodge) { cbFx(x, y - 30, 'whiff', '#fff'); return; }
-    cbFx(x, y - 40, d.blocked && d.dmg === d.blocked ? 'shield' : 'claw', '#ff4d5e', { big, near: true });
+    if (d.dodge) { cbFx(x, y - 20, 'whiff', null, { near: true, rot: 0 }); return; }
+    const blocked = d.blocked && d.dmg === d.blocked;
+    cbFx(x, y - 60, blocked ? 'shield' : 'claw', null, { big, near: true, filter: blocked ? '' : CB_RED });
     cbHurt(big);
   }, at);
   return { at, big, share };
@@ -426,31 +403,53 @@ UPD.push(() => {
   else if (cbS.e.coil && C.eT > 0.4) { cbS.e.coil = 0; const c = foePng() || foeCr(); if (c) c.classList.remove('cb-coil'); }
 });
 
-// ---- techniques: each kind has its own cast (a power-up into a big strike, a thrown projectile, a seal, an aura)
-// [kind, colour, family or projectile]
+// ---- techniques: each has its cast at your feet (bottom of the screen), then its own blows, projectile or aura.
+// cast: the power-up sprite; hit: the impact; proj: the flight; feet / body: a sprite on the foe; you: an aura on you.
+// melee / proj / blast / domain / aura / seal keep the timing of each kind.
 const CB_TECH = {
-  shadow_strike: ['melee', '#b07cff', 'quick'], reaper_slash: ['melee', '#8fa0ff', 'blade'], iron_fist: ['melee', '#ffcf5a', 'fist'], nen_enhance: ['melee', '#ffe46a', 'fist'],
-  kunai_volley: ['proj', '#dfe9ff', 'kunai'], cannon_volley: ['proj', '#ff9a3a', 'ball'], ki_blast: ['proj', '#7df9ff', 'ki'], nen_emit: ['proj', '#9be15d', 'orb'],
-  fire_lotus: ['blast', '#ff7a2b'],
-  domain_blaze: ['domain', '#ff6a2b'], domain_storm: ['domain', '#7df9ff'], domain_garden: ['domain', '#ff3f6a'], domain_shrine: ['domain', '#9bffb0'],
-  healing_palm: ['aura', '#7dffa0'], mist_step: ['aura', '#cfe3ff'], iron_skin: ['aura', '#c9d2dc'], foresight: ['aura', '#ffd27a'], soul_ward: ['aura', '#8fd0ff'], nen_conjure: ['aura', '#c8b0ff'], nen_special: ['aura', '#ff3a4a'],
-  sealing_mark: ['seal', '#ffe46a'], spirit_chain: ['seal', '#8fa0ff'], nen_manip: ['seal', '#ff9ad8'],
+  shadow_strike: { k: 'melee', cast: 'shadow/shadow-cast', hit: 'melee/quickdraw-slash:void' },
+  reaper_slash: { k: 'melee', cast: 'shadow/shadow-cast', hit: 'melee/scythe-reap' },
+  iron_fist: { k: 'melee', cast: 'arcane/arcane-cast', hit: 'impacts/punch-hit', feet: 'impacts/shockwave-ring:ember' },
+  nen_enhance: { k: 'melee', cast: 'holy/holy-cast', hit: 'melee/uppercut' },
+  kunai_volley: { k: 'proj', cast: 'arcane/arcane-cast', proj: 'kunai', hit: 'projectiles/shuriken-impact' },
+  cannon_volley: { k: 'proj', cast: 'fire/fire-cast', proj: 'ball', hit: 'explosions/small-explosion' },
+  ki_blast: { k: 'proj', cast: 'lightning/lightning-cast', proj: 'ki', hit: 'projectiles/lightning-bolt-impact' },
+  nen_emit: { k: 'proj', cast: 'arcane/arcane-cast', proj: 'orb', hit: 'projectiles/arcane-bolt-impact' },
+  fire_lotus: { k: 'blast', cast: 'fire/fire-cast', hit: 'projectiles/fireball-impact', feet: 'fire/flame-ring' },
+  domain_blaze: { k: 'domain', col: '#ff6a2b', cast: 'fire/fire-cast', hit: 'explosions/fire-nova', body: 'fire/fire-tornado', bodyMs: 1400 },
+  domain_storm: { k: 'domain', col: '#7df9ff', cast: 'lightning/lightning-cast', hit: 'lightning/lightning-strike', feet: 'lightning/storm-field', feetMs: 1500 },
+  domain_garden: { k: 'domain', col: '#ff3f6a', cast: 'shadow/shadow-cast', hit: 'shadow/blood-nova' },
+  domain_shrine: { k: 'domain', col: '#9bffb0', cast: 'holy/holy-cast', hit: 'impacts/magic-hit', feet: 'holy/sanctuary', feetMs: 1500, you: 'holy/holy-heal' },
+  healing_palm: { k: 'aura', cast: 'holy/holy-cast', you: 'holy/holy-heal' },
+  mist_step: { k: 'aura', cast: 'arcane/arcane-cast', you: 'arcane/blink-out' },
+  iron_skin: { k: 'aura', cast: 'holy/holy-cast', you: 'holy/barrier-block' },
+  foresight: { k: 'aura', cast: 'arcane/arcane-cast', you: 'wind/updraft' },
+  soul_ward: { k: 'aura', cast: 'holy/holy-cast', you: 'holy/shield-bubble' },
+  nen_conjure: { k: 'aura', cast: 'arcane/arcane-cast', you: 'scifi/energy-shield:void' },
+  nen_special: { k: 'aura', cast: 'shadow/shadow-cast', you: 'status/berserk' },
+  sealing_mark: { k: 'seal', cast: 'lightning/lightning-cast', feet: 'arcane/rune-trap' },
+  spirit_chain: { k: 'seal', cast: 'shadow/shadow-cast', body: 'shadow/spectral-chains' },
+  nen_manip: { k: 'seal', cast: 'arcane/arcane-cast', body: 'shadow/hex-sigil' },
 };
-const cbTech = (id) => CB_TECH[id] || [TECHNIQUES[id] && TECHNIQUES[id].tags.includes('melee') ? 'melee' : 'proj', '#ffd27a', 'orb'];
+const cbTech = (id) => CB_TECH[id] || (TECHNIQUES[id] && TECHNIQUES[id].tags.includes('melee') ? { k: 'melee', cast: 'arcane/arcane-cast', hit: 'impacts/hit-spark' } : { k: 'proj', cast: 'arcane/arcane-cast', proj: 'orb', hit: 'projectiles/arcane-bolt-impact' });
 let cbT = { id: null, t0: 0, i: 0, at: 0 };
-// A ring of energy (and the technique's glyph): on the foe, or at the bottom of the screen for you.
-function cbRing(side, col, id, delay) {
+// The cast at your feet, with the technique's glyph rising from it; the dock button fires.
+function cbCastFx(T, id, delay) {
   const go = () => {
-    const f = cbFloorEl(), b = cbBox();
+    const f = cbFloorEl();
     if (!f) return;
-    const [x, y] = side === 'e' && b ? [b.cx, b.y + b.h * 0.55] : [f.offsetWidth / 2, f.offsetHeight * 0.86];
-    const el = document.createElement('div');
-    el.className = 'cbring' + (side === 'e' ? '' : ' you');
-    el.style.cssText = `left:${Math.round(x)}px;top:${Math.round(y)}px;--c:${col}`;
-    el.innerHTML = `<i></i><i></i>${id ? `<b>${ic('technique', id)}</b>` : ''}`;
-    f.appendChild(el);
-    setTimeout(() => el.remove(), 1000);
-    if (side !== 'e') retrigger(document.querySelector(`[data-gstech="${id}"]`), 'fire');
+    const x = f.offsetWidth / 2, y = f.offsetHeight * 0.9;
+    vfx(T.cast, f, x, y, { s: cbSc(), cls: 'near' });
+    if (id) {
+      const el = document.createElement('div');
+      el.className = 'cbring you';
+      el.style.cssText = `left:${Math.round(x)}px;top:${Math.round(y - 20)}px;--c:${T.col || '#ffd27a'}`;
+      el.innerHTML = `<b>${ic('technique', id)}</b>`;
+      f.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+      retrigger(document.querySelector(`[data-gstech="${id}"]`), 'fire');
+    }
+    if (T.you) vfx(T.you, f, x, f.offsetHeight * 0.98, { s: cbSc() + 1, dur: Math.max(900, Math.min(1600, cbLoopMs(T.you))), fade: 300, cls: 'near', delay: 120 });
   };
   if (delay > 0) setTimeout(go, delay); else go();
 }
@@ -465,31 +464,34 @@ function cbDomain(col) {
 }
 // The cast; returns when its first blow lands (ms).
 function cbCast(id) {
-  const [k, col] = cbTech(id);
+  const T = cbTech(id), k = T.k;
   let at;
-  if (k === 'melee') { at = 180; cbRing('p', col, id); }
-  else if (k === 'proj') { at = 260; cbRing('p', col, id); }
-  else if (k === 'blast') { at = 300; cbRing('p', col, id); }
-  else if (k === 'domain') { at = 460; cbDomain(col); cbRing('p', col, id); }
-  else if (k === 'seal') { at = 270; cbRing('p', col, id); cbProj('talisman', 150, 120); cbRing('e', col, null, at); }
-  else { at = 120; cbRing('p', col, id, 60); }
+  if (k === 'melee') at = 180;
+  else if (k === 'proj') at = 260;
+  else if (k === 'blast') at = 300;
+  else if (k === 'domain') { at = 460; cbDomain(T.col); }
+  else if (k === 'seal') at = 270;
+  else at = 120;
+  cbCastFx(T, id, k === 'aura' ? 60 : 0);
+  if (k === 'seal') { const v = { feet: T.feet, body: T.body, feetMs: 1100, bodyMs: 1100 }; setTimeout(() => { if (cbOk()) cbLand(Object.assign({ fx: 'magic' }, v), {}, 0, 0); }, at); }
   return at;
 }
 function cbTechHit(id, d) {
   const now = performance.now();
   if (cbT.id !== id || now - cbT.t0 > 40) cbT = { id, t0: now, i: 0, at: cbCast(id) };
-  const i = cbT.i++, [k, col, x] = cbTech(id), at = cbT.at + i * (k === 'proj' ? 90 : 80);
-  if (k === 'proj') cbProj(CB_PROJ[x] ? x : 'orb', 150, at - 150);
+  const i = cbT.i++, T = cbTech(id), k = T.k, at = cbT.at + i * (k === 'proj' ? 90 : 80);
+  if (k === 'proj') cbProj(T.proj, 150, at - 150);
   const e = curEnemy(), share = e && d.dmg ? d.dmg / e.hp : 0, big = i === 0 && (d.label || share >= 0.15) ? (share >= 0.3 ? 2 : 1) : 0;
-  const fx = k === 'melee' ? (CB_SEQ[x] || CB_SEQ.blade)[0].fx : k === 'blast' || id === 'domain_blaze' ? 'fire' : 'magic';
-  cbLand({ fx, col }, d, at, big);
+  const v = { fx: T.hit || 'magic' };
+  if (i === 0) Object.assign(v, { feet: T.feet, body: T.body, feetMs: T.feetMs, bodyMs: T.bodyMs });
+  cbLand(v, d, at, big);
   if (big === 2) setTimeout(cbImpactFrame, at);
   return { at, big, share, i };
 }
 on('tech', (d) => {
   if (!cbOk() || !TECHNIQUES[d.id]) return;
-  const now = performance.now(), [k, col] = cbTech(d.id);
-  if (cbT.id === d.id && now - cbT.t0 < 40) { if (k === 'domain') cbRing('p', col, d.id, 200); return; }   // its strike already cast it
+  const now = performance.now(), T = cbTech(d.id);
+  if (cbT.id === d.id && now - cbT.t0 < 40) { if (T.k === 'domain') cbCastFx(T, d.id, 200); return; }   // its strike already cast it
   cbT = { id: d.id, t0: now, i: 0, at: cbCast(d.id) };
 });
 
@@ -497,10 +499,11 @@ on('tech', (d) => {
 on('hit', (d) => {
   if (!cbOk()) return;
   if (d.dot) {
-    // damage over time: a coloured flicker on the foe, a pulse of the dock for you
+    // damage over time: a coloured flicker on the foe, its aura held a moment; a pulse of the dock for you
     if (d.target !== 'enemy') { retrigger(meDock(), 'dot'); return; }
     const el = cbArt(), col = { poison: '#8fe04a', burn: '#ff8a3a', bleed: '#ff4d5e' }[d.dot] || '#ff4d5e';
     if (el && el.animate && !calmMotion()) el.animate([{ filter: `drop-shadow(0 0 0 ${col})` }, { filter: `drop-shadow(0 0 10px ${col}) brightness(1.3)` }, { filter: `drop-shadow(0 0 0 ${col})` }], { duration: 360 });
+    cbDot[d.dot] = performance.now() + 1600;
     return;
   }
   const now = performance.now();
@@ -508,7 +511,7 @@ on('hit', (d) => {
   if (d.target === 'enemy') {
     if (RT.casting) r = cbTechHit(RT.casting, d);
     // not a swing of your timer (Thorns, a lingering burn...): its impact only
-    else if ((d.label && d.label !== 'Counter') || (!d.label && S.combat.pT > 0.001)) { r = { at: 0, big: 0, share: 0 }; cbLand((RT.fx.burn || 0) > 0 ? { fx: 'fire', col: '#ff7a2b' } : { fx: 'magic', col: '#ffd27a' }, d, 0, 0); }
+    else if ((d.label && d.label !== 'Counter') || (!d.label && S.combat.pT > 0.001)) { r = { at: 0, big: 0, share: 0 }; cbLand((RT.fx.burn || 0) > 0 ? { fx: 'fire' } : { fx: 'magic' }, d, 0, 0); }
     else r = cbSwingP(d);
     cbLastHit = Math.max(cbLastHit, now + r.at);
     if (!d.dodge) cbFloat(r.at, cbWeight(r.share) + (r.big ? ' cb-heavy' : ''), r.i || 0);
@@ -517,44 +520,109 @@ on('hit', (d) => {
     if (!d.dodge) cbFloat(r.at, cbWeight(r.share * 0.6) + (r.big ? ' cb-heavy' : ''));
   }
 });
-// The foe falls after the last blow lands: stagger, collapse, then fades in a puff of dust and rising motes.
-// A boss: a bigger burst, a shake and an impact frame.
+
+// ---- auras on the foe: its statuses, your marks on it, a damage over time still ticking; the wind-up "!"
+// key → [sprite, where: feet | head | chest | body]
+const CB_AURA = {
+  'st:shield': ['holy/shield-bubble', 'feet'], 'st:harden': ['status/petrified', 'feet'], 'st:enrage': ['telegraphs/enrage-flare', 'feet'], 'st:haste': ['status/haste', 'feet'],
+  'fx:mark': ['telegraphs/lock-on-reticle', 'chest'], 'fx:chain': ['status/slowed', 'feet'], 'fx:burn': ['status/burning-aura', 'feet'], 'fx:puppet': ['status/slowed', 'feet'],
+  'dot:burn': ['status/burning-aura', 'feet'], 'dot:poison': ['status/poisoned', 'feet'], 'dot:bleed': ['status/bleeding', 'chest'],
+  wind: ['telegraphs/danger-exclamation', 'head'],
+};
+const cbDot = {};
+const cbAuras = {};
+function cbAuraAt(where, b) {
+  return where === 'head' ? [b.cx, b.y + b.h * 0.06] : where === 'chest' ? [b.cx, b.y + b.h * 0.45] : [b.cx, b.y + b.h * 0.97];
+}
+UPD.push(() => {
+  const f = cbFloorEl(), ff = foeFighter();
+  const want = {};
+  if (f && ff && cbOk() && !ff.classList.contains('down')) {
+    for (const id in RT.st.e) if (stOn('e', id)) want['st:' + id] = 1;
+    for (const k of ['mark', 'chain', 'burn', 'puppet']) if ((RT.fx[k] || 0) > 0) want['fx:' + k] = 1;
+    const now = performance.now();
+    for (const k in cbDot) if (cbDot[k] > now) want['dot:' + k] = 1;
+    if (want['fx:burn']) delete want['dot:burn'];
+    if (ff.classList.contains('winding')) want.wind = 1;
+  }
+  for (const k in cbAuras) if (!want[k] || !cbAuras[k].el.isConnected) { cbAuras[k].stop(); delete cbAuras[k]; }
+  if (!f || !ff) return;
+  for (const k in want) {
+    if (cbAuras[k] || !CB_AURA[k]) continue;
+    const b = cbBox();
+    if (!b) return;
+    const [id, where] = CB_AURA[k], D = VFX_DATA[id];
+    if (!D) continue;
+    // the aura hugs the foe without hiding it: ~45% of its width, a little see-through
+    const s = where === 'head' ? cbSc() : Math.max(2, Math.min(4, Math.round((b.w * 0.45) / D[0])));
+    const [x, y] = cbAuraAt(where, b);
+    const h = vfx(id, f, x, y, { s, loop: 1, alpha: where === 'head' ? 1 : 0.8, cls: where === 'head' ? 'near' : 'aura' });
+    if (h) cbAuras[k] = h;
+    if (k === 'wind') vfx('telegraphs/attack-glint', f, b.cx + b.w * 0.18, b.y + b.h * 0.3, { s: cbSc(), cls: 'near' });
+  }
+});
+
+// The foe falls after the last blow lands: stagger, collapse, then it bursts into smoke.
+// A boss: a big explosion and a dark one, a shake and an impact frame.
 on('kill', (d) => {
   if (!cbOk()) return;
   const f = foeFighter(), boss = d.boss, delay = Math.max(0, cbLastHit - performance.now()) + 40;
   setTimeout(() => {
     if (!f || !f.isConnected) return;
     f.classList.add('down');
-    const b = cbBox();
-    if (b) {
-      const el = document.createElement('div');
-      el.className = 'cbko' + (boss ? ' boss' : '');
-      el.style.cssText = `left:${Math.round(b.cx)}px;top:${Math.round(b.y + b.h * 0.93)}px`;
-      el.innerHTML = calmMotion() ? '' : [...Array(boss ? 12 : 7)].map((_, i) => `<i style="--x:${Math.round(-50 + Math.random() * 100)}px;--y:${Math.round(-60 - Math.random() * 90)}px;--d:${Math.round(700 + Math.random() * 500)}ms;animation-delay:${450 + i * 50}ms"></i>`).join('') + '<s></s>';
-      cbFloorEl().appendChild(el);
-      setTimeout(() => el.remove(), 2200);
+    const b = cbBox(), fl = cbFloorEl();
+    if (b && fl) {
+      const s = Math.max(3, Math.min(7, Math.round((b.w * 0.8) / 48)));
+      vfx('impacts/death-poof', fl, b.cx, b.y + b.h * 0.62, { s, delay: 380, cls: 'near' });
+      if (boss) {
+        vfx('explosions/big-explosion', fl, b.cx, b.y + b.h * 0.98, { s: cbSc() + 1, delay: 200, cls: 'near' });
+        vfx('explosions/shadow-explosion', fl, b.cx, b.y + b.h * 0.6, { s: cbSc() + 1, delay: 520, cls: 'near' });
+      }
     }
     if (boss) { cbShake(8); cbImpactFrame(); }
   }, delay);
 });
-// You fall: the stage goes red and dark for a moment.
+// You fall: the stage goes red and dark for a moment, darkness bursts at your feet.
 on('death', (e) => {
   if (!cbOk()) return;
   const st = document.querySelector('#stage');
   if (st) { const v = document.createElement('div'); v.className = 'gs-down'; v.innerHTML = `<b>Defeated</b>${e && e.rank ? '<small>Back on your feet in a moment</small>' : ''}`; st.appendChild(v); setTimeout(() => v.remove(), 2400); }
+  const f = cbFloorEl();
+  if (f) vfx('explosions/shadow-explosion', f, f.offsetWidth / 2, f.offsetHeight * 0.95, { s: cbSc() + 1, cls: 'near' });
   cbShake(6);
 });
-on('spawn', () => { cbS.e.coil = 0; });
+// A foe arrives: dust at its feet; a boss roars.
+on('spawn', () => {
+  cbS.e.coil = 0;
+  setTimeout(() => {
+    if (!cbOk()) return;
+    const b = cbBox(), f = cbFloorEl(), z = S.combat.zone != null && ZONES[S.combat.zone];
+    if (!b || !f) return;
+    vfx('smoke/landing-dust', f, b.cx, b.y + b.h * 0.97, { s: cbSc() + 1, cls: 'aura' });
+    if (z && z.boss) vfx('telegraphs/boss-roar-wave', f, b.cx, b.y + b.h * 0.6, { s: cbSc() + 1, delay: 250, cls: 'near' });
+  }, 40);
+});
+const cbOnFoe = (id, where, o) => { const b = cbBox(), f = cbFloorEl(); if (!b || !f || !cbOk()) return; const [x, y] = cbAuraAt(where, b); vfx(id, f, x, y, Object.assign({ s: cbSc() + 1, cls: 'near' }, o)); };
 on('foemove', (d) => {
   if (!inBattleView()) return;
   floatAt($('[data-portrait="enemy"]'), `<small>${esc(d.m.name)}</small>`, 'move', 0, -50);
   retrigger(foeFighter(), 'special');
+  cbOnFoe('impacts/shockwave-ring', 'feet', { cls: 'back' });
 });
-on('foeheal', (d) => { if (inBattleView() && d.amt > 0) floatAt($('[data-portrait="enemy"]'), `+${fmt(d.amt)}${ui('hp')}`, 'heal', 30, -10); });
+on('foeheal', (d) => {
+  if (!inBattleView() || !(d.amt > 0)) return;
+  floatAt($('[data-portrait="enemy"]'), `+${fmt(d.amt)}${ui('hp')}`, 'heal', 30, -10);
+  cbOnFoe('holy/holy-heal', 'feet');
+});
+on('eat', () => { const f = cbFloorEl(); if (f && cbOk()) vfx('ui/heal-plus', f, f.offsetWidth / 2 + 60, f.offsetHeight * 0.85, { s: cbSc(), cls: 'near' }); });
 on('status', (d) => {
   if (!inBattleView()) return;
-  if (d.broke) { floatAt($('[data-portrait="enemy"]'), '<small>Shield broken</small>', 'move', 0, -20); return; }
-  if (d.side === 'p' && d.add) floatAt($('[data-portrait="player"]'), `${gi(STATUS[d.id].icon)}<small>${esc(STATUS[d.id].name)}</small>`, 'st st-' + d.id, 0, -60);
+  if (d.broke) { floatAt($('[data-portrait="enemy"]'), '<small>Shield broken</small>', 'move', 0, -20); cbOnFoe('arcane/shield-shatter', 'chest', { s: Math.max(3, cbSc() + 2) }); return; }
+  if (d.side === 'p' && d.add) {
+    floatAt($('[data-portrait="player"]'), `${gi(STATUS[d.id].icon)}<small>${esc(STATUS[d.id].name)}</small>`, 'st st-' + d.id, 0, -60);
+    const f = cbFloorEl(), id = { stun: 'status/stun-stars', poison: 'status/poisoned', burn: 'status/burning-aura', bleed: 'status/bleeding' }[d.id];
+    if (f && id && cbOk()) vfx(id, f, f.offsetWidth / 2, f.offsetHeight, { s: cbSc() + 1, dur: 1200, fade: 300, cls: 'near' });
+  }
 });
 on('phase', (d) => {
   if (!inBattleView()) return;
@@ -566,6 +634,23 @@ on('phase', (d) => {
   st.appendChild(b);
   setTimeout(() => b.remove(), 2200);
   retrigger(foeFighter(), 'special');
+  cbOnFoe('telegraphs/boss-roar-wave', 'chest');
+});
+
+// ---- the stage's ambient life: one loop per world, behind the foe
+const CB_AMB_FX = {
+  shinobi: ['tile', 'ambient/falling-leaves'], seas: ['spots', 'ambient/water-sparkle'], soul: ['spots', 'ambient/magic-motes:spirit'], ki: ['spots', 'ambient/dust-motes'],
+  hex: ['tile', 'ambient/rain'], hunter: ['spots', 'ambient/fireflies'], echo: ['spots', 'ambient/magic-motes'],
+};
+UPD.push(() => {
+  const amb = document.querySelector('.ar-floor .cb-amb');
+  if (!amb || amb.dataset.on || !inBattleView() || document.hidden) return;
+  amb.dataset.on = '1';
+  const z = S.combat.zone != null ? ZONES[S.combat.zone] : null, A = CB_AMB_FX[z ? z.realm : WORLD_ORDER[0]];
+  if (!A) return;
+  if (A[0] === 'tile') { vfxTile(A[1], amb, { s: 3 }); return; }
+  const W = amb.clientWidth, H = amb.clientHeight;
+  [[0.14, 0.55], [0.84, 0.4], [0.3, 0.9], [0.7, 0.88]].forEach(([fx, fy], i) => vfx(A[1], amb, W * fx, H * fy, { s: 2, loop: 1, delay: i * 400 }));
 });
 
 /* ------------------------------------------------------------- bestiary page */

@@ -67,17 +67,7 @@
 .burst-band::after { animation: uiSweep 0.9s 0.25s ease-out both; }
 @keyframes uiSweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-/* level up: rays turning behind the icon, sparks rising, the title flashes gold */
-.burst.lvup .burst-ic { position: relative; overflow: visible; }
-.burst.lvup .burst-ic::before { content: ''; position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px; z-index: -1; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 55%, transparent) 0 8deg, transparent 8deg 22deg);
-  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%);
-  animation: uiRays 2.1s linear both; }
-@keyframes uiRays { 0% { opacity: 0; transform: scale(0.3) rotate(0); } 15% { opacity: 1; transform: scale(1) rotate(20deg); } 80% { opacity: 0.8; } 100% { opacity: 0; transform: scale(1.1) rotate(120deg); } }
-.burst.lvup .burst-ic::after { content: ''; position: absolute; inset: -30px; pointer-events: none;
-  background: radial-gradient(circle, #fff 0 1.5px, transparent 2.5px) 10% 80% / 18px 22px, radial-gradient(circle, var(--rc) 0 2px, transparent 3px) 60% 40% / 26px 30px;
-  animation: uiSparks 1.6s 0.2s ease-out both; }
-@keyframes uiSparks { 0% { opacity: 0; transform: translateY(16px) scale(0.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px) scale(1.2); } }
+/* level up: the title flashes gold (the pillar of light behind the icon is a sprite, js/vfx-events.js) */
 .burst.lvup .burst-title { animation: uiBurstTitle 0.5s 0.15s cubic-bezier(0.2, 1.2, 0.4, 1) both, uiLvFlash 0.8s 0.5s ease-out; }
 @keyframes uiLvFlash { 30% { color: #fff6c8; text-shadow: 0 0 24px #ffd75e, 0 0 6px #fff; } }
 /* the skill's XP ring pops when it levels */
@@ -89,5 +79,5 @@
   .float, .float.double, .float.dmg.crit { animation: none !important; transform: translate(-50%, -30px); }
   .ob-row, .ob-row .ob-ic, .ob-row.bump b, .ob-row.bump .ob-ic, .ob-row.fresh .ob-name::before, .acard.pop .tile, .ws-row.pop .tile, .ws-card.pop .tile,
   .burst-band, .burst-ic, .burst-title, .burst-sub, .burst-band::after, .sk-ring.lvpop { animation: none !important; }
-  .ob-row::after, .burst.lvup .burst-ic::before, .burst.lvup .burst-ic::after { display: none; }
+  .ob-row::after { display: none; }
 }

@@ -1,0 +1,21 @@
+/* Sprite effects (js/vfx.js): pixel sheets from the PVFX Foundry pack, stepped frame by frame. */
+#vfx-layer { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; }
+.vfx { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 4; }
+.vfx > i { position: absolute; left: 0; top: 0; display: block; background-repeat: no-repeat; image-rendering: pixelated; image-rendering: crisp-edges; }
+.vfx-tile { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* the battle floor: ambient loops behind the foe, auras around it, impacts in front */
+.ar-floor .cb-amb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.ar-floor .cb-amb .vfx-tile { opacity: 0.45; }
+.ar-floor .cb-amb .vfx { z-index: 0; opacity: 0.8; }
+.ar-floor .vfx.aura { z-index: 2; }
+.ar-floor .vfx.back { z-index: 0; }
+.ar-floor .vfx.near { z-index: 6; }
+/* the windmark "!" is now a sprite (telegraphs/danger-exclamation) */
+.ar-floor .windmark { display: none !important; }
+/* reveal and chest: beams sit behind the card */
+.rv .vfx { z-index: 1; }
+.rv .vfx.front { z-index: 3; }
+.cx-card .vfx.beam { z-index: -1; }
+.cx .vfx { z-index: 2; }
+.cx .vfx.front { z-index: 4; }
