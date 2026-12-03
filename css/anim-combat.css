@@ -48,10 +48,4 @@
 /* ---------------------------------------------------------------- KO */
 .ar-floor .ko { animation-delay: 0.3s; }
 
-/* ---------------------------------------------------------------- calm */
-@media (prefers-reduced-motion: reduce) {
-  .cr, .cr.cb-coil { transition: none; transform: none; }
-  .cbring b, .cbdomain { animation: cbCalmFade 0.4s ease-out forwards !important; }
-  #fx .float.cb-heavy { animation: none !important; transform: translate(-50%, -30px); }
-}
 @keyframes cbCalmFade { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }

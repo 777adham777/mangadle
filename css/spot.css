@@ -125,6 +125,3 @@ button.fcq-log.ready { color: #2a1a00; background: linear-gradient(180deg, #ffe0
   .fc-card[data-state="active"] .fcc-run { display: none; }
   .fcc-mats { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .fc-card, .fcc-q.ready .gi, button.fcq-log.ready { animation: none !important; }
-}

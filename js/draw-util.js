@@ -23,7 +23,7 @@ function shade(hex, f) {   // f < 0 darkens, f > 0 lightens
   const ch = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(f < 0 ? c * (1 + f) : c + (255 - c) * f));
   return '#' + ch.map((c) => c.toString(16).padStart(2, '0')).join('');
 }
-// The player asked for less motion (OS setting, or Settings → Display).
-const calmMotion = () => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Every animation always plays in full (2026-12-03 user rule): no reduced-motion mode, the OS setting is ignored.
+const calmMotion = () => false;
 // Rarity colours (grey → red), for impacts tinted by your weapon.
 const RCOL = ['#9aa3b5', '#9aa3b5', '#5fd38a', '#4cc3ff', '#b07cff', '#f4c66a', '#ff7a59'];

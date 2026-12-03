@@ -53,8 +53,7 @@ function chestPlay(id, res, before) {
   const best = list.length ? list[list.length - 1] : null;
   const top = best ? best.r : 1;
   const cards = res.n <= 10 && list.length <= 6;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sp = calm ? 0.35 : 1;   // timeline scale
+  const sp = 1;   // timeline scale
   // glow steps: always opens on the chest's base colour, climbs to the best rarity inside
   const steps = top <= 2 ? [top] : Array.from({ length: top - 2 }, (_, i) => i + 3);
   const [c1, c2] = cxCol(steps[0]);

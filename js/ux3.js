@@ -1,13 +1,12 @@
 'use strict';
 /* ==========================================================================
    Season 3 UX ("Moins d'écran, plus de jeu"), the player's side:
-   08 · Settings → Display: motion, reveals, notifications, text size, number format (S.ui.set)
+   08 · Settings → Display: reveals, notifications, text size, number format (S.ui.set)
    06 · Keyboard shortcuts for settled players (? lists them)
    Loaded last: wraps VIEWS.settings and dropReveal, reads S.ui.set everywhere else (fmt, Le Fil).
    ========================================================================== */
 
 const UXSET = {
-  motion: { label: 'Animations', help: '', opts: [['auto', 'Auto'], ['reduced', 'Reduced']], def: 'auto' },
   reveal: { label: 'Full-screen reveals', help: '', opts: [['4', '4★ and 5★'], ['5', '5★ only'], ['off', 'Off']], def: '5' },
   notif: { label: 'Notifications', help: '', opts: [['all', 'All'], ['new', 'New + rare'], ['rare', 'Rare only']], def: 'all' },
   text: { label: 'Text size', help: '', opts: [['100', '100%'], ['115', '115%'], ['130', '130%']], def: '100' },
@@ -20,19 +19,17 @@ function uxSet(k) {
 }
 
 /* ---------------------------------------------------------------- applying them */
-// Reduced motion: one class on <html> (css/ux.css stills every animation) and the same answer to every
-// prefers-reduced-motion check the scripts make (chests, combat), so nothing needs its own switch.
+// Animations always play in full: every prefers-reduced-motion check answers "no", whatever the device says.
 const uxMM = window.matchMedia.bind(window);
 window.matchMedia = function (q) {
-  if (/prefers-reduced-motion:\s*reduce/.test(q) && typeof S !== 'undefined' && S.ui && S.ui.set && S.ui.set.motion === 'reduced') {
-    const m = uxMM(q);
-    return { matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; }, _real: m };
+  if (/prefers-reduced-motion/.test(q)) {
+    const real = uxMM(q);
+    return { matches: /no-preference/.test(q), media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; }, _real: real };
   }
   return uxMM(q);
 };
 function uxApply() {
   const root = document.documentElement;
-  root.classList.toggle('calm', uxSet('motion') === 'reduced');
   const z = +uxSet('text') / 100;
   for (const id of ['hud', 'rail', 'main', 'tabbar', 'feed']) { const el = document.getElementById(id); if (el) el.style.zoom = z === 1 ? '' : z; }
 }

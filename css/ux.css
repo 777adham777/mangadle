@@ -136,8 +136,6 @@ button.nav-sec.fold:hover { background: rgba(255, 255, 255, 0.04); }
 .uxk-list { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .uxk-list div { display: grid; grid-template-columns: 6.5em 1fr; gap: 12px; align-items: center; padding: 7px 10px; background: #16171b; font-size: 14px; }
 .uxk-list kbd { justify-self: start; font: 700 12px var(--display); background: #2c2d33; border: 1px solid #4a4c55; border-bottom-width: 3px; color: #fff; padding: 3px 7px; }
-/* Reduced motion chosen in Settings: still every animation and transition */
-html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 /* folded worlds: one line each (name shrinks, the skill chips stay whole) */
 .nav-group.folded { flex-direction: row; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
 .nav-group.folded button.nav-sec { flex: 1 1 auto; min-width: 0; border-bottom: 0; margin: 0; padding: 6px 4px 6px 8px; }

@@ -74,10 +74,3 @@
 .sk-ring.lvpop { animation: uiRingPop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes uiRingPop { 0% { transform: scale(1); } 25% { transform: scale(1.18); box-shadow: 0 0 40px var(--rc), 0 0 0 6px color-mix(in srgb, var(--rc) 40%, transparent); } 100% { transform: scale(1); } }
 
-/* ---------------------------------------------------------------- calm */
-@media (prefers-reduced-motion: reduce) {
-  .float, .float.double, .float.dmg.crit { animation: none !important; transform: translate(-50%, -30px); }
-  .ob-row, .ob-row .ob-ic, .ob-row.bump b, .ob-row.bump .ob-ic, .ob-row.fresh .ob-name::before, .acard.pop .tile, .ws-row.pop .tile, .ws-card.pop .tile,
-  .burst-band, .burst-ic, .burst-title, .burst-sub, .burst-band::after, .sk-ring.lvpop { animation: none !important; }
-  .ob-row::after { display: none; }
-}

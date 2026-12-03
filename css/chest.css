@@ -152,7 +152,3 @@
   .cx-grid .tile { --ts: 52px; }
   .cx-grid .tile .tile-n { font-size: 11px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .cx.s1 .cx-box, .cx.s2 .cx-box, .cx.s3 .cx-box, .cx-card.charge .cx-flip, .cx.burst { animation: none !important; }
-  .cx.burst .cx-rays { animation: cxRaysIn 0.3s forwards !important; }
-}

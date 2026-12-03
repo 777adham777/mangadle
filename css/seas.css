@@ -17,7 +17,6 @@
 .tile.q-spiced .tile-badge { background: radial-gradient(circle at 40% 35%, #4a3a2a, #1a120a); }
 .tile.ql-miss .tile-art .gi { opacity: 0.22; filter: grayscale(1); }
 
-@media (prefers-reduced-motion: reduce) { .tile.q-shiny .tile-art::after { animation: none; } }
 
 /* ---------------------------------------------------------------- card lines */
 .ac-note.q-line { flex-wrap: wrap; gap: 4px 12px; color: var(--dim); font-size: 12.5px; }

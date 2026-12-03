@@ -165,9 +165,6 @@
   .gs-fsel select { max-width: none; width: 100%; }
   .gs-down b { font-size: 30px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .gs-me.jolt, .gs-me.jolt .hpbar, .gs-tech.fire, .gs-stage .ar-floor .foe-png.atk, .gs-me.stunned .stunmark { animation: none; }
-}
 
 /* ==========================================================================
    UX audit 2026-11-26 (combat). Prefixed with body where fit.css / review.css (loaded later) set the same thing.

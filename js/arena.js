@@ -195,7 +195,7 @@ UPD.push(() => {
 // heavy, spear, bow, gun, fist), a flash and a knock-back on the foe; bows and guns fire a projectile from
 // the bottom of the screen. The foe coils before its blow (it watches its swing timer), lunges at you,
 // and its hit lands on the screen: claw marks, a red flash, the dock shakes. Crits and big hits get a bigger
-// moment (larger impact, a flash, a small shake of the stage). Reduced motion: flashes only.
+// moment (larger impact, a flash, a small shake of the stage).
 // A weapon's shape, from its id.
 function weaponKind(id) {
   const n = id || '';

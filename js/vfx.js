@@ -7,7 +7,7 @@
    requestAnimationFrame steps every live effect; nothing runs when none is live.
    o: s (scale, default VFX_S), rot (deg), flip, delay (ms), filter (CSS), z, cls, blend, alpha (0-1),
       loop (keep a one-shot looping), dur (ms, ends a loop), speed (1 = the pack's timing), fade.
-   Returns a handle { el, stop() }, or null (reduced motion, simulation, hidden tab, unknown id).
+   Returns a handle { el, stop() }, or null (simulation, hidden tab, unknown id).
    vfxAt(id, el, o): centred on an element, in the fixed layer over the whole screen.
    vfxTile(id, host, o): a seamless tiling loop (rain, leaves) covering host, on a canvas.
    Loaded after vfx-data.js and draw-util.js (calmMotion), before arena.js.

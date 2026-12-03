@@ -196,7 +196,6 @@
 @keyframes omenBob { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -58%); } }
 @keyframes omenTaken { to { opacity: 0; transform: translate(-50%, -90%) scale(1.4); } }
 @keyframes omenGone { to { opacity: 0; transform: translate(-50%, -50%) scale(0.7); } }
-@media (prefers-reduced-motion: reduce) { .omen { animation: none; } }
 .om-buff { flex-shrink: 0; width: 32px; height: 32px; display: grid; place-items: center; background: #222328; border: 1px solid var(--gold); animation: omenPulse 1.2s ease-in-out infinite; }
 .om-buff svg { width: 22px; height: 22px; }
 @keyframes omenPulse { 50% { box-shadow: 0 0 10px #f4c66a88; } }
@@ -308,7 +307,6 @@
   .col-board .col-detail:not(.sheet) { display: none; }
 }
 @keyframes sheetUp { from { transform: translateY(40%); opacity: 0.4; } to { transform: none; opacity: 1; } }
-html.calm .detail.sheet { animation: none; }
 /* M08 · Collection: one world at a time */
 .col-tabs { display: flex; flex-wrap: wrap; margin-bottom: 4px; }
 .col-tabs button { display: inline-flex; align-items: center; gap: 6px; }
