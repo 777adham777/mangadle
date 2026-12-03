@@ -24,6 +24,28 @@ const focusOut = (a) => (a && a.out ? Object.keys(a.out)[0] : null);
 /* ---------------------------------------------------------------- which action */
 // A newly started action becomes the selection; picking a recipe / dish changes it without starting.
 const FO_RUN = {};
+// XP one action gives right now, and the lump the first craft of a piece of gear pays (economy.js FIRST_XP).
+const xpEach = (skill, a) => a.xp * skillXpMult(skill) * earlyXp(skill);
+function firstXpLeft(skill, a) {
+  const o = a.first && a.out && Object.keys(a.out)[0];
+  return !o ? null : S.stats.made[o] ? 0 : a.first * skillXpMult(skill) * earlyXp(skill);
+}
+// big: the focus panel's stat box (pending or done); otherwise a badge on list rows, only while pending.
+function firstXpHTML(skill, a, big) {
+  const v = firstXpLeft(skill, a);
+  if (v == null || (!big && !v)) return '';
+  const k = `data-first="${skill}:${a.id}"`;
+  return big ? `<span class="fo-first ${v ? 'on' : 'done'}" ${k} title="First craft bonus: paid once, the first time you make this piece"><small>First craft</small><b>${v ? '+' + fmt(v) + ' xp' : ui('check') + 'Claimed'}</b></span>`
+    : `<em class="pk-first" ${k} title="First craft bonus: +${fmt(v)} xp the first time you make this piece">${ui('star')}+${fmt(v)}</em>`;
+}
+on('firstforge', (d) => {
+  for (const el of document.querySelectorAll(`[data-first^="${d.skill}:"]`)) {
+    const a = SKILLS[d.skill].actions.find((x) => x.id === el.dataset.first.split(':')[1]);
+    if (!a || firstXpLeft(d.skill, a)) continue;
+    if (el.classList.contains('pk-first')) el.remove();
+    else { el.classList.replace('on', 'done'); el.querySelector('b').innerHTML = ui('check') + 'Claimed'; }
+  }
+});
 function focusAct(skill) {
   if (FC.includes(skill)) return fcSel(skill);
   const acts = SKILLS[skill].actions, pick = (id) => id && acts.find((a) => a.id === id);
@@ -113,6 +135,8 @@ function focusHTML(skill) {
     body += `<div class="fo-stats">
       <span title="Time per action"><small>Each</small><b>${fmtTime(f.T)}</b></span>
       ${per ? `<span title="Per hour, doubles included"><small>Per hour</small><b>${fmt(per)}</b></span>` : ''}
+      <span title="XP for each one"><small>XP each</small><b>${fmt(xpEach(skill, a))}</b></span>
+      ${firstXpHTML(skill, a, true)}
       <span title="XP per hour"><small>XP / hour</small><b>${fmt(f.xph)}</b></span>
       <span title="Time to the next level at this pace"><small>Next level</small><b ${run ? 'data-nextlv' : ''}>${need ? fmtTime((need / (a.xp * skillXpMult(skill) * earlyXp(skill))) * f.T) : 'MAX'}</b></span>
       ${a.in ? `<span title="How many you can make with what you have"><small>Can make</small><b data-wscan="${skill}:${a.id}">${fmt(wsCan(a))}</b></span>` : ''}

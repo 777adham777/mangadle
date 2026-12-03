@@ -127,3 +127,17 @@ button.ws-more:hover { color: var(--text); border-color: var(--mute); }
   .exp-dur .wl-l { display: none; }
   .exp-dur .wl-s { display: inline; }
 }
+
+/* XP each + first craft bonus (focus-ui.js firstXpHTML) */
+.fo-stats .fo-first.on { border-color: rgba(240, 196, 84, 0.55); background: rgba(240, 196, 84, 0.1); }
+.fo-stats .fo-first.on b { color: #f0c454; }
+.fo-stats .fo-first.done b { color: var(--mute); font-size: 15px; display: flex; align-items: center; gap: 4px; }
+.fo-stats .fo-first.done b svg { width: 14px; height: 14px; color: #6fcf45; }
+.pk-first { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; padding: 0 5px; font: 700 10px var(--display); font-style: normal; color: #f0c454; border: 1px solid rgba(240, 196, 84, 0.45); background: rgba(240, 196, 84, 0.1); vertical-align: 1px; }
+.pk-first svg { width: 10px; height: 10px; }
+
+/* User rule 2026-12-03: no scrollbars anywhere in the game. Panels still scroll with the wheel, touch and keys. */
+* { scrollbar-width: none !important; }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+.ws-card .pk-first { align-self: center; margin: 2px 0 0; }
+.fo-stats .fo-first.on small { color: #d9b56a; }

@@ -107,11 +107,11 @@ const wsGoIc = (st, pk) => (pk && st === 'active' ? '<em class="pk-run">Running<
 function wsCard(skill, a, selId) {
   const st = actState(skill, a), locked = wsLocked(st), can = wsCan(a);
   const mats = Object.entries(a.in || {}).map(([m, n]) => `<span class="ws-m ${stock(m) >= n ? 'ok' : ''}" data-wsm="${m}" data-n="${n}">${matIc(m)}</span>`).join('');
-  const sub = st === 'schem' ? `${ui('schematic')}Lv ${a.level}` : st === 'locked' ? `${ui('lock')}Lv ${a.level}` : `Lv ${a.level}`;
+  const sub = st === 'schem' ? `${ui('schematic')}Lv ${a.level}` : st === 'locked' ? `${ui('lock')}Lv ${a.level}` : `Lv ${a.level} · ${fmt(xpEach(skill, a))} xp`;
   return `<div class="ws-card ${a.id === selId ? 'sel' : ''}" data-card="${skill}:${a.id}" data-state="${st}">
     <button class="wc-pick" data-wsel="${skill}:${a.id}" title="${esc(actNm(skill, a))}">
       ${actTile(skill, a, { cls: 'wc-tile' })}
-      <b class="wc-nm">${esc(actNm(skill, a))}</b><small class="wc-sub">${sub}</small>
+      <b class="wc-nm">${esc(actNm(skill, a))}</b><small class="wc-sub">${sub}</small>${locked ? '' : firstXpHTML(skill, a)}
       <span class="ws-mats wc-mats">${mats}</span></button>
     ${locked || !a.in ? '' : `<span class="ws-can wc-can ${can ? '' : 'zero'}" data-wscan="${skill}:${a.id}" title="How many you can make with what you have">×${fmt(can)}</span>`}
     ${locked ? '' : `<button class="ws-go wc-go" data-act="${skill}:${a.id}" data-wsgo title="Start / stop">${wsGoIc(st)}</button>`}
