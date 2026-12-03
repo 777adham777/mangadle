@@ -1,26 +1,25 @@
 'use strict';
 /* ==========================================================================
    ANIME IDLE RPG — sprite effects outside battle (2026-12-03)
-   The battle's own effects live in arena.js; the drop reveal in reveal.js; the chest in chest-fx.js.
-   Here: banners (level up, perks, milestones), each skill's action result on the focus panel's item,
-   the skills' big moments (White Heat, Mother Lode, Prime Prey...), and the moments of a click
-   (reforge, claim, harvest, a new card), played where the player clicked.
+   Only two kinds of moment use the pack's sprites (2026-12-03 user call; battle, reveal and chest keep their
+   own drawn effects): a level up (the banner's pillar of light, a star burst on the skill's XP ring), and the
+   skills: each action result on the focus panel's item, and the skills' big moments (White Heat, Mother Lode,
+   Prime Prey, a harvest...).
    Loaded last (after focus-ui.js and sfx.js).
    ========================================================================== */
 
-// A banner: the pack's level-up pillar behind a level up, a star burst behind the rest.
+// A level-up banner: the pack's pillar of light behind its icon.
 {
   const base = bannerBurst;
   bannerBurst = function (title, sub, icon, color, kind) {
     const was = document.querySelector('body > .burst');
     base(title, sub, icon, color, kind);
     const b = document.querySelector('body > .burst');
-    if (!b || b === was) return;
+    if (!b || b === was || kind !== 'lvup') return;
     const ic = b.querySelector('.burst-ic');
     setTimeout(() => {
       if (!b.isConnected) return;
-      if (kind === 'lvup') vfxAt('ui/level-up', ic, { s: 3, ay: 0.85 });
-      else vfxAt('ui/star-burst-pickup', ic, { s: 4 });
+      vfxAt('ui/level-up', ic, { s: 3, ay: 0.85 });
     }, 450);   // once the icon has popped in (it starts at scale 0)
   };
 }
@@ -56,33 +55,12 @@ on('breakthrough', () => vfxOnTile('gravity', 'impacts/shockwave-ring:ember', { 
 on('flawless', () => vfxOnTile('archaeology', 'ui/star-burst-pickup', { s: 5 }));
 on('catch', (d) => { if (d.shiny || d.record || d.trophy) vfxOnTile('fishing', 'ui/star-burst-pickup', { s: 5 }); });
 on('tamed', () => vfxOnTile('tracking', 'emotes/heart-pop', { s: 4, ay: 0.1 }));
-on('pet', () => vfxAt('emotes/heart-pop', vfxClickAt(), { s: 4 }));
-// the moments of a click: where the player pressed
+// farming: where the player clicked the plot
 const atClick = (id, o) => vfxAt(id, vfxClickAt(), Object.assign({ s: 4 }, o));
 on('harvest', () => atClick('crafting/crop-harvest-pop'));
 on('giant', () => atClick('crafting/crop-harvest-pop', { s: 6 }));
-on('reforge', () => { atClick('crafting/forge-sparks'); setTimeout(() => atClick('ui/star-burst-pickup'), 200); });
-on('refine', () => atClick('crafting/forge-sparks'));
-on('awakenarm', () => { atClick('ui/card-reveal-flash'); setTimeout(() => atClick('ui/star-burst-pickup', { s: 5 }), 250); });
-on('famlevel', () => atClick('ui/level-up', { s: 3 }));
-on('quality', (d) => { if (d.first) atClick('ui/card-reveal-flash:rare', { s: 3 }); });
-on('qclaim', () => atClick('ui/quest-complete'));
-on('card', () => atClick('ui/card-reveal-flash:epic', { s: 3 }));
-on('trial', () => atClick('ui/quest-complete'));
-on('seal', () => atClick('ui/quest-complete', { s: 6 }));
-on('goal', () => atClick('ui/quest-complete'));
-on('chapter', () => atClick('ui/quest-complete', { s: 5 }));
-on('dgclear', () => { const st = document.querySelector('#stage'); if (st) vfxAt('ui/chest-open', st, { s: 5, ay: 0.7 }); });
-// a brand-new item in the feed: a glint on its icon
-on('newitem', () => setTimeout(() => {
-  const rows = document.querySelectorAll('.ob-row.fresh .ob-ic');
-  if (rows.length) vfxAt('ui/treasure-glint', rows[rows.length - 1], { s: 2, dur: 1200 });
-}, 40));
 // a skill's XP ring pops when it levels: a star burst on it
 on('levelup', (d) => setTimeout(() => { const r = document.querySelector(`[data-xpring="${d.skill}"]`); if (r) vfxAt('ui/star-burst-pickup', r, { s: 3 }); }, 80));
 
-// Warm the battle's sheets once the page is idle, so the first blows do not wait for their picture.
-setTimeout(() => {
-  const ids = Object.keys(VFX_DATA).filter((k) => /^(melee|impacts|projectiles|movement|telegraphs|status|smoke)\//.test(k));
-  (window.requestIdleCallback || setTimeout)(() => vfxLoad(ids));
-}, 4000);
+// Warm the skill sheets once the page is idle, so the first result does not wait for its picture.
+setTimeout(() => (window.requestIdleCallback || setTimeout)(() => vfxLoad(Object.keys(VFX_DATA))), 4000);

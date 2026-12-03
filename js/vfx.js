@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================================
    ANIME IDLE RPG — sprite effects (2026-12-03)
-   Every effect in the game is a pixel sprite sheet from the PVFX Foundry pack (CC0), imported by
+   Level-up and skill effects are pixel sprite sheets from the PVFX Foundry pack (CC0), imported by
    tools/vfx_import.py into assets/vfx with its timings in js/vfx-data.js.
    vfx(id, host, x, y, o) plays one at (x, y) inside host (its pivot lands there). One shared
    requestAnimationFrame steps every live effect; nothing runs when none is live.
@@ -9,8 +9,7 @@
       loop (keep a one-shot looping), dur (ms, ends a loop), speed (1 = the pack's timing), fade.
    Returns a handle { el, stop() }, or null (simulation, hidden tab, unknown id).
    vfxAt(id, el, o): centred on an element, in the fixed layer over the whole screen.
-   vfxTile(id, host, o): a seamless tiling loop (rain, leaves) covering host, on a canvas.
-   Loaded after vfx-data.js and draw-util.js (calmMotion), before arena.js.
+   Loaded after vfx-data.js and draw-util.js; used by js/vfx-events.js.
    ========================================================================== */
 
 const VFX_S = 3;
@@ -21,7 +20,7 @@ const VFX_IMG = {};
 function vfxLoad(ids) {
   for (const id of ids) if (VFX_DATA[id] && !VFX_IMG[id]) { const im = new Image(); im.decoding = 'async'; im.src = vfxSrc(id); VFX_IMG[id] = im; }
 }
-const vfxOff = () => (typeof SIM !== 'undefined' && SIM) || document.hidden || calmMotion();
+const vfxOff = () => (typeof SIM !== 'undefined' && SIM) || document.hidden;
 
 function vfxLayer() {
   let l = document.getElementById('vfx-layer');
@@ -86,36 +85,7 @@ function vfxAt(id, el, o) {
   }
   return vfx(id, vfxLayer(), x + (o.dx || 0), y + (o.dy || 0), o);
 }
-// Where the player last pressed (for effects of a button: reforge, claim, unlock), else the screen's centre.
+// Where the player last pressed (a harvested plot), else the screen's centre.
 let vfxPtr = [0, 0, 0];
 document.addEventListener('pointerdown', (e) => { vfxPtr = [e.clientX, e.clientY, performance.now()]; }, true);
 const vfxClickAt = () => (performance.now() - vfxPtr[2] < 1500 ? [vfxPtr[0], vfxPtr[1]] : [innerWidth / 2, innerHeight * 0.42]);
-
-// A tiling loop drawn on a canvas covering host (pixel-exact, scaled by CSS).
-function vfxTile(id, host, o) {
-  o = o || {};
-  const D = VFX_DATA[id];
-  if (!D || !host || calmMotion()) return null;
-  vfxLoad([id]);
-  const [w, h, , , n, ms] = D, s = o.s || VFX_S, im = VFX_IMG[id];
-  const cv = document.createElement('canvas');
-  cv.className = 'vfx-tile' + (o.cls ? ' ' + o.cls : '');
-  host.appendChild(cv);
-  const g = cv.getContext('2d');
-  let f = -1, raf = 0;
-  const draw = (now) => {
-    if (!cv.isConnected) return;
-    raf = requestAnimationFrame(draw);
-    if (document.hidden || !im.complete || !im.naturalWidth) return;
-    const cw = Math.max(1, Math.ceil(host.clientWidth / s)), ch = Math.max(1, Math.ceil(host.clientHeight / s));
-    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; f = -1; }
-    const k = Math.floor(now / ms) % n;
-    if (k === f) return;
-    f = k;
-    g.clearRect(0, 0, cw, ch);
-    const sx = (k % 8) * w, sy = Math.floor(k / 8) * h;
-    for (let y = 0; y < ch; y += h) for (let x = 0; x < cw; x += w) g.drawImage(im, sx, sy, w, h, x, y, w, h);
-  };
-  raf = requestAnimationFrame(draw);
-  return { el: cv, stop: () => { cancelAnimationFrame(raf); cv.remove(); } };
-}

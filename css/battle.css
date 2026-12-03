@@ -41,6 +41,7 @@
 .gs-stage .ar-floor .fighter.enemy.foe-beast { width: 260px; height: 280px; }
 .gs-stage .ar-floor .creature { width: 230px; height: 230px; font-size: 210px; }
 .gs-stage .ar-floor .creature .gi { transform: none; }
+.gs-stage .ar-floor .cb-amb .cb-dust.foe { right: auto; left: 50%; width: 260px; margin: 0 0 0 -130px; bottom: 5%; }
 .gs-stage .ar-floor .f-empty { position: absolute; left: 0; right: 0; bottom: 34%; width: auto; margin: 0 auto; max-width: 320px; }
 .gs-stage .ar-floor .windmark { top: -10px; }
 
@@ -84,6 +85,8 @@
 .gs-down b { font: 800 44px/1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: #ff8a96; text-shadow: 0 0 18px rgba(224, 40, 60, 0.8); }
 .gs-down small { font: 600 13px var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: #e8c9cd; }
 @keyframes gsDown { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.cbfx.near { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
+.cbring.you i { left: -110px; top: -34px; width: 220px; height: 68px; }
 .cbring.you b { top: -120px; }
 
 /* ---------------------------------------------------------------- the dock: you */

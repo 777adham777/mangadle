@@ -11,29 +11,11 @@ import json, os, sys
 from PIL import Image
 
 WANT = """
-melee/sword-combo melee/greatsword-sweep melee/quickdraw-slash melee/quickdraw-slash:void melee/quickdraw-slash:holy
-melee/quickdraw-slash:crimson melee/dagger-slash melee/hammer-smash melee/spear-thrust melee/scythe-reap melee/uppercut
-melee/shadow-claw impacts/punch-hit impacts/hit-spark impacts/crit-hit impacts/magic-hit impacts/block-guard
-impacts/death-poof impacts/shockwave-ring impacts/shockwave-ring:ember impacts/shockwave-ring:solar impacts/ground-slam
-movement/dodge-roll-whoosh smoke/landing-dust
-projectiles/arrow-flight projectiles/arrow-impact scifi/bullet-tracer explosions/small-explosion
-projectiles/shuriken-flight projectiles/shuriken-impact projectiles/fireball-flight projectiles/fireball-impact
-projectiles/lightning-bolt-flight projectiles/lightning-bolt-impact projectiles/arcane-bolt-flight projectiles/arcane-bolt-impact
-fire/fire-cast shadow/shadow-cast holy/holy-cast lightning/lightning-cast arcane/arcane-cast water/water-cast
-fire/flame-ring fire/fire-tornado fire/fire-pillar explosions/fire-nova lightning/lightning-strike lightning/storm-field
-shadow/blood-nova holy/sanctuary holy/holy-heal holy/shield-bubble holy/barrier-block arcane/blink-out wind/updraft
-scifi/energy-shield:void status/berserk arcane/rune-trap shadow/spectral-chains shadow/hex-sigil
-status/burning-aura status/poisoned status/bleeding status/stun-stars status/slowed status/haste status/petrified
-telegraphs/danger-exclamation telegraphs/attack-glint telegraphs/enrage-flare telegraphs/boss-roar-wave telegraphs/lock-on-reticle
-arcane/shield-shatter explosions/big-explosion explosions/shadow-explosion ui/heal-plus
-ambient/falling-leaves ambient/water-sparkle ambient/magic-motes:spirit ambient/dust-motes ambient/rain ambient/fireflies
-ambient/magic-motes
-ui/loot-beam ui/loot-beam:uncommon ui/loot-beam:epic ui/loot-beam:legendary ui/loot-beam:mythic
-ui/card-reveal-flash ui/card-reveal-flash:rare ui/card-reveal-flash:epic ui/card-reveal-flash:mythic ui/card-reveal-flash:emerald
-ui/level-up ui/star-burst-pickup ui/chest-open ui/coin-pickup ui/quest-complete ui/lock-unlock ui/treasure-glint
+ui/level-up ui/star-burst-pickup ui/treasure-glint
 crafting/tree-chop-chips crafting/mining-chip crafting/forge-sparks crafting/fishing-bobber-splash crafting/cooking-simmer
 crafting/craft-complete crafting/dig-dirt-clods crafting/crop-harvest-pop holy/purify arcane/magic-circle:spirit
-emotes/heart-pop
+projectiles/arrow-impact impacts/shockwave-ring:solar impacts/shockwave-ring:ember fire/fire-pillar
+telegraphs/lock-on-reticle shadow/hex-sigil emotes/heart-pop
 """.split()
 
 
