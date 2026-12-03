@@ -114,7 +114,7 @@ gfKeyHints();
 const gfOverlayOpen = () => !!document.querySelector('#modal.show, #beta-cover.show, .rv-on, .reveal.show, .chest-on, .tt-pin, .sg-open, [role="dialog"].show') || document.body.classList.contains('menu-open');
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || gfTyping(e.target)) return;
-  if (GF.title) { e.preventDefault(); gfTitleClose(); return; }
+  if (GF.title) { e.preventDefault(); gfTitleKey(e); return; }
   if (e.key === 'Escape') {
     if (GF.menu) { gfMenu(false); e.preventDefault(); return; }
     if (gfOverlayOpen()) return;
@@ -138,7 +138,7 @@ function gfMenuHTML() {
     ${nav('home', 'home', 'Overview', 'O')}${nav('character', 'character', 'Character', 'C')}${nav('hero', 'bank', 'Bank', 'B')}${nav('quests', 'quest', 'Quests', 'Q')}
     ${nav('settings', 'settings', 'Settings', 'S')}
     ${row('data-betareport data-gfclose', 'info', 'Report a bug')}
-    ${row('data-gftitle', 'log', 'Title screen')}
+    ${row('data-gftitle', 'log', 'Main menu')}
     <p class="gf-menu-keys"><kbd>1</kbd>–<kbd>9</kbd> skills · <kbd>F</kbd> combat</p></div>`;
 }
 function gfMenu(open) {
@@ -164,25 +164,68 @@ function gfTitleWorld() {
   const r = v.startsWith('realm:') ? v.split(':')[1] : S && S.action ? SKILLS[S.action.skill].realm : null;
   return r && REALMS[r] && r !== 'combat' ? r : 'shinobi';
 }
+// The main menu: the world you were in, painted; the logo; Continue (with where you are), Settings, Report a bug.
+const GF_MOTES = { shinobi: 'leaf', seas: 'spray', soul: 'ash' };
+function gfTitleSave() {
+  const r = gfTitleWorld(), bits = [REALMS[r].name, `Total level ${fmt(totalLevel())}`];
+  if (S.action) bits.push(findAction(S.action.skill, S.action.id).name);
+  else if (S.combat && S.combat.zone != null && ZONES[S.combat.zone]) bits.push(ZONES[S.combat.zone].name);
+  return bits.map(esc).join(' · ');
+}
 function gfTitleOpen() {
   let el = document.getElementById('gf-title');
-  if (!el) { el = document.createElement('div'); el.id = 'gf-title'; document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'gf-title'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Main menu'); document.body.appendChild(el); }
+  const r = gfTitleWorld(), fresh = !S.goal && totalLevel() <= Object.keys(SKILLS).length + 2;
   const build = typeof BETA !== 'undefined' ? `Pre-alpha · build ${BETA.build}` : '';
-  el.innerHTML = `<div class="gft-sky" style="background-image:url(assets/backgrounds/combat/${gfTitleWorld()}.webp)"></div><div class="gft-logo"><span class="gft-l1">Anime</span><span class="gft-l2">Idle RPG</span></div>
-    <div class="gft-press">Press any key</div><small class="gft-build">${build}</small>`;
+  const motes = Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${7 + ((i * 13) % 9)}s;--w:${-((i * 7) % 11)}s;--s:${0.6 + ((i * 5) % 7) / 10}"></i>`).join('');
+  el.innerHTML = `<div class="gft-sky" style="background-image:url(assets/backgrounds/combat/${r}.webp)"></div>
+    <div class="gft-motes m-${GF_MOTES[r] || 'leaf'}">${motes}</div><div class="gft-shade"></div>
+    <div class="gft-main">
+      <div class="gft-logo"><span class="gft-l1">Anime</span><span class="gft-l2">Idle RPG</span></div>
+      <nav class="gft-menu">
+        <button class="gft-mi go sel" data-gft="go"><span class="gft-t">${fresh ? 'Start' : 'Continue'}</span>${fresh ? '' : `<small>${gfTitleSave()}</small>`}</button>
+        <button class="gft-mi" data-gft="settings"><span class="gft-t">Settings</span></button>
+        <button class="gft-mi" data-gft="bug"><span class="gft-t">Report a bug</span></button>
+      </nav>
+    </div>
+    <div class="gft-keys"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>Enter</kbd> confirm</div>
+    <small class="gft-build">${build}</small>`;
   el.classList.remove('out'); el.classList.add('show');
   GF.title = true;
   if (typeof musicPlay === 'function') musicPlay('title');
+  setTimeout(() => { const b = el.querySelector('.gft-mi.sel'); if (b && GF.title) b.focus({ preventScroll: true }); }, 50);
 }
-function gfTitleClose() {
+function gfTitleClose(then) {
   const el = document.getElementById('gf-title');
   if (!el || !GF.title) return;
   GF.title = false;
   el.classList.add('out');
   setTimeout(() => el.classList.remove('show', 'out'), 650);
   if (typeof musicPlay === 'function') musicPlay(null);   // back to the page's own track
+  if (then) then();
 }
-document.addEventListener('pointerdown', (e) => { if (GF.title && e.target.closest('#gf-title')) { e.preventDefault(); gfTitleClose(); } }, true);
+function gfTitlePick(b) {
+  const k = b.dataset.gft;
+  if (k === 'go') gfTitleClose();
+  else if (k === 'settings') gfTitleClose(() => setView('settings'));
+  else if (k === 'bug') gfTitleClose(() => { const t = document.createElement('button'); t.dataset.betareport = ''; t.hidden = true; document.body.appendChild(t); t.click(); t.remove(); });
+}
+function gfTitleKey(e) {
+  const items = [...document.querySelectorAll('#gf-title .gft-mi')];
+  let i = items.findIndex((b) => b.classList.contains('sel'));
+  const k = e.key.toLowerCase();
+  if (k === 'arrowdown' || k === 'arrowup' || k === 's' || k === 'w') {
+    i = (i + (k === 'arrowdown' || k === 's' ? 1 : items.length - 1)) % items.length;
+    items.forEach((b, j) => b.classList.toggle('sel', j === i));
+    items[i].focus({ preventScroll: true });
+  } else if (k === 'enter' || k === ' ') { if (items[i]) gfTitlePick(items[i]); }
+  else if (k === 'escape') gfTitleClose();
+}
+document.addEventListener('pointerover', (e) => {
+  const b = GF.title && e.target.closest && e.target.closest('#gf-title .gft-mi');
+  if (b && !b.classList.contains('sel')) { document.querySelectorAll('#gf-title .gft-mi').forEach((x) => x.classList.toggle('sel', x === b)); b.focus({ preventScroll: true }); }
+});
+document.addEventListener('click', (e) => { const b = GF.title && e.target.closest('#gf-title .gft-mi'); if (b) gfTitlePick(b); });
 if (!gfHeadless && !(typeof SIM !== 'undefined' && SIM) && !/[?&]notitle\b/.test(location.search)) gfTitleOpen();
 
 /* ---------------------------------------------------------------- screen transitions */
