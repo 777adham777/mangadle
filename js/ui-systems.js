@@ -96,10 +96,9 @@ UIX.homeTop.push(buffsHTML);
 function chamberHTML() {
   if (!chamberOn()) return '';
   const C = S.chamber, cap = chamberCap();
-  return `<section class="win chamber">${hdr('Time Chamber', `<span data-chambertxt>${fmtTime(C.store)}</span> / ${fmtTime(cap)} stored`)}
+  return `<section class="win chamber" title="While on, your current activity and your ships run twice as fast, using stored time${C.on && !chamberBusy() ? ' (nothing to accelerate right now)' : ''}. Battles are not accelerated. Hours away beyond the ${BASE_OFFLINE_HOURS}-hour offline limit fill it; Gravity Training grows it (+4 h every 25 levels).">${hdr('Time Chamber', `<span data-chambertxt>${fmtTime(C.store)}</span> / ${fmtTime(cap)} stored`)}
     <div class="chamber-row"><span class="pbar"><i data-chamberfill style="width:${(C.store / cap) * 100}%"></i></span>
-      ${gbtn(C.on ? 'Stop' : 'Accelerate ×2', C.on ? 'stop' : 'play', `data-chamber ${!C.on && !C.store ? 'disabled' : ''}`, `sm ${C.on ? 'glow' : ''}`)}</div>
-    <p class="muted small">While on, your current activity and your ships run twice as fast, using stored time${C.on && !chamberBusy() ? ' (nothing to accelerate right now)' : ''}. Battles are not accelerated. Hours away beyond the ${BASE_OFFLINE_HOURS}-hour offline limit fill it; Gravity Training grows it (+4 h every 25 levels).</p></section>`;
+      ${gbtn(C.on ? 'Stop' : 'Accelerate ×2', C.on ? 'stop' : 'play', `data-chamber ${!C.on && !C.store ? 'disabled' : ''}`, `sm ${C.on ? 'glow' : ''}`)}</div></section>`;
 }
 UIX.homeTop.push(chamberHTML);
 UIX.realmSide.push((realm, skill) => (skill === 'gravity' ? chamberHTML() : ''));

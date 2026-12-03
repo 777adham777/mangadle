@@ -541,13 +541,48 @@ VIEWS.home = () => {
     ${buildEnd() ? '' : `<section class="win quest-win phone-only">${goalHTML()}</section>`}
   </div>
   ${gate || gateSoon}
-  ${uix('homeTop')}${later}`, `${hdr('Skills', `Total level ${totalLevel()}`)}
-  <div class="ov-grid">${[worlds[0], 'combat', ...worlds.slice(1)].map(realmCard).join('')}
+  ${uix('homeTop')}${later}`, `${hubHTML(worlds)}
+  <div class="ov-grid phone-only">${[worlds[0], 'combat', ...worlds.slice(1)].map(realmCard).join('')}
     ${gate || nextOnCard() ? '' : nextUnlockHTML('win ov-next phone-only')}</div>
   ${featureOpen('battle') ? `<section class="win adv-win">${hdr('Adventurer')}
     <div class="stats">${stat('Bounty', `${rank[1]}<small class="adv-bounty">${fmt(S.bounty)}</small>`, `title="+${bountyRank() * 5}% damage${BOUNTY_RANKS[bountyRank() + 1] ? ` · ${BOUNTY_RANKS[bountyRank() + 1][1]} at ${fmt(BOUNTY_RANKS[bountyRank() + 1][0])}` : ''}"`)}${stat('Foes defeated', fmt(S.stats.kills))}${featureOpen('collection') ? stat('Collection', Math.floor(collectionPct() * 100) + '%') : ''}${featureOpen('techniques') ? stat('Techniques', fmt(Object.keys(S.tech.lv).length)) : ''}${Object.keys(S.pets).length ? stat('Pets', fmt(Object.keys(S.pets).length)) : ''}</div>
   </section>` : lockCardHTML(ui('bounty'), 'Adventurer', UNLOCK_BY['feature:battle'])}`)}`;
 };
+// The hub (desktop Overview): the world you pick as a painted scene, its skills and Combat as spots on it,
+// the build's worlds along the bottom (locked ones as silhouettes). Phones keep the cards (.ov-grid).
+const HUB_POS = [[22, 60], [72, 54], [46, 80], [84, 82], [12, 84], [58, 38]];
+function hubWorld(worlds) {
+  const open = worlds.filter(realmOpen);
+  const cur = S.action ? SKILLS[S.action.skill].realm : null;
+  return [S.ui.hub, cur].find((r) => r && open.includes(r)) || open[0] || worlds[0];
+}
+function hubHTML(worlds) {
+  const r = hubWorld(worlds);
+  const spot = (i, inner, attrs, cls) => `<${attrs ? 'button' : 'div'} class="hub-spot ${cls || ''}" ${attrs || ''} style="left:${HUB_POS[i % HUB_POS.length][0]}%;top:${HUB_POS[i % HUB_POS.length][1]}%">${inner}</${attrs ? 'button' : 'div'}>`;
+  const spots = [];
+  for (const k of skillsOf(r)) {
+    if (skillOpen(k)) {
+      const b = xpInfo(k), busy = S.action && S.action.skill === k;
+      spots.push(spot(spots.length, `<span class="hs-ring" data-xpring="${k}" style="--p:${b.p}">${ic('skill', k)}</span><span class="hs-plate"><b>${SKILLS[k].name}</b><em>Lv <span data-lv="${k}">${b.L}</span></em></span>`,
+        `data-nav="${skillView(k)}" data-rtip="skill:${k}"`, busy ? 'busy' : ''));
+    } else {
+      const u = UNLOCK_BY['skill:' + k];
+      if (u && u.req) spots.push(spot(spots.length, `<span class="hs-ring">${ic('skill', k)}<i>${ui('lock')}</i></span><span class="hs-plate"><b>${SKILLS[k].name}</b><em>${esc(unlockReq(u))}</em></span>`, '', 'locked'));
+    }
+  }
+  if (featureOpen('battle')) spots.push(spot(spots.length, `<span class="hs-ring" data-xpring="character" style="--p:${xpInfo('character').p}">${ui('battle')}</span><span class="hs-plate"><b>Combat</b><em>Lv <span data-lv="character">${skillLv('character')}</span></em></span>`, 'data-nav="battle"', `fight ${S.combat.zone != null ? 'busy' : ''}`));
+  else if (UNLOCK_BY['feature:battle']) spots.push(spot(spots.length, `<span class="hs-ring">${ui('battle')}<i>${ui('lock')}</i></span><span class="hs-plate"><b>Combat</b><em>${esc(unlockReq(UNLOCK_BY['feature:battle']))}</em></span>`, '', 'locked fight'));
+  const strip = worlds.map((w) => {
+    const open = realmOpen(w), u = UNLOCK_BY['realm:' + w];
+    return open ? `<button class="hub-w ${w === r ? 'on' : ''}" data-hubworld="${w}" style="--rc:${rc(w)};background-image:url(assets/backgrounds/combat/${w}.webp)"><span class="hw-name">${ic('realm', w)}${REALMS[w].name}</span></button>`
+      : `<div class="hub-w locked" style="background-image:url(assets/backgrounds/combat/${w}.webp)" title="${u && u.req ? 'Unlocked ' + esc(unlockReq(u)) : ''}"><span class="hw-name">${ui('lock')}${REALMS[w].name}</span></div>`;
+  }).join('');
+  return `<section class="win hub" style="--rc:${rc(r)}">
+    <div class="hub-scene" style="background-image:url(assets/backgrounds/combat/${r}.webp)">
+      <div class="hub-title"><b>${REALMS[r].name}</b><small>Total level ${totalLevel()}</small></div>
+      ${spots.join('')}</div>
+    <div class="hub-strip">${strip}</div></section>`;
+}
 // A card of something this build has not opened yet: its name and what opens it ("Unlocked at Woodcutting Lv 3").
 function lockCardHTML(icon, name, u, cls) {
   return `<section class="win ov-lock ${cls || ''}"><span class="ol-ic">${icon}<i>${ui('lock')}</i></span><span class="ol-t"><b>${esc(name)}</b>${u && u.req ? `<small>Unlocked ${esc(unlockReq(u))}</small>` : ''}</span></section>`;
